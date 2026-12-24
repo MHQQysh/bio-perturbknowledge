@@ -1,4 +1,9 @@
 """Build, verify, and calculate the classroom comparisons as separate operations."""
+import os
+import sys
+if sys.prefix != sys.base_prefix:
+    _base_sp = os.path.normcase(os.path.join(sys.base_prefix, "Lib", "site-packages"))
+    sys.path[:] = [p for p in sys.path if not os.path.normcase(os.path.abspath(p)).startswith(_base_sp)]
 import argparse
 import hashlib
 import json
@@ -15,7 +20,10 @@ from read_record import load_matrix, read_record
 GEO_SAMPLE = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM4219576"
 PAPER = "https://doi.org/10.1101/gr.262295.120"
 PREFIX = "GSM4219576_Run2"
-TARGETS = ("ADNP", "ARID1B", "CHD8")
+TARGETS = (
+    "ADNP", "ARID1B", "ASH1L", "CHD2", "CHD8", "CTNND2", "DYRK1A",
+    "HDAC5", "MECP2", "MYT1L", "POGZ", "PTEN", "RELN", "SETD5",
+)
 
 
 def write_json(path, data):
@@ -52,6 +60,20 @@ def prepare(source, matrix_file, inputs=None):
     joined.obs["is_control"] = controls
     joined.obs["sample"] = "GSM4219576"
     joined.obs.loc[controls, "target_gene"] = "NTC"
+    # Pandas 3.x uses ArrowStringArray by default; register writer for anndata 0.10.x compatibility.
+    try:
+        import h5py
+        from anndata._io.specs.registry import _REGISTRY, IOSpec
+        from anndata._io.specs.methods import write_vlen_string_array
+        if hasattr(pd.arrays, "ArrowStringArray"):
+            for _grp in (h5py.Group, h5py.File):
+                _REGISTRY.register_write(_grp, pd.arrays.ArrowStringArray, IOSpec("string-array", "0.2.0"))(
+                    lambda f, k, elem, _writer, dataset_kwargs=None: write_vlen_string_array(
+                        f, k, np.asarray(elem, dtype=object), _writer=_writer, dataset_kwargs=dataset_kwargs or {}
+                    )
+                )
+    except Exception:
+        pass
     linked_file = source / "author-labels-linked.h5ad"
     joined.write_h5ad(linked_file, compression="gzip")
     files = [matrix_file, Path(matrix["barcodes_path"]), Path(matrix["genes_path"]), labels_file]

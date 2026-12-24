@@ -1,122 +1,609 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECE449 便携课堂运行台</title>
-<link rel="stylesheet" href="presentation/classroom-live.css">
-<script src="scripts/classroom-live.js" defer></script>
-<style>
-:root{color-scheme:light;--paper:#f6f3ec;--white:#fffcf6;--ink:#132e38;--text:#273f47;--muted:#52646b;--rail:#132d36;--rail-muted:#bfd0d3;--line:#d8dfd8;--teal:#087b72;--light-teal:#e7f2eb;--gold:#795821;--gold-bg:#f4ebd6;--max:1130px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.67 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
-::selection{background:#b7dfcd;color:var(--ink)}a{color:#086960;text-underline-offset:4px}a:hover{color:#034d48}a:focus-visible{outline:2px solid #2cab9b;outline-offset:4px}
-.shell{--rail-width:246px;display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--rail) 0 var(--rail-width),transparent var(--rail-width))}
-.rail{position:sticky;top:0;height:100vh;background:var(--rail);color:#f7f7ee;padding:32px 18px 24px;display:flex;flex-direction:column;gap:29px;overflow:auto}
-.brand{padding:0 8px}.brand b{display:block;color:#f5fff8;font:700 26px/1.12 "Segoe UI","Microsoft YaHei UI",sans-serif;letter-spacing:-.45px}.brand span{display:block;margin-top:10px;color:var(--rail-muted);font-size:12px;letter-spacing:.07em}
-nav{display:grid;gap:3px}nav a{display:flex;gap:11px;align-items:center;padding:9px 10px;border-left:2px solid transparent;text-decoration:none;color:#dbe8e5;font-size:13px}
-nav a b{color:#82a9a7;font:600 11px/1 "Consolas",monospace}nav a:hover,nav a[aria-current]{background:#24434b;color:#fff}nav a[aria-current]{border-left-color:#5fe0c0}
-.rail-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid #39525a;color:var(--rail-muted);font-size:11px}
-main{min-width:0;padding:0 clamp(24px,4.7vw,68px)}.wrap{max-width:var(--max);margin:0 auto}.hero{padding:36px 0 39px}
-.eyebrow,.section-label,.key{font:700 11px/1.45 "Consolas","Microsoft YaHei UI",monospace;letter-spacing:.11em;text-transform:uppercase}
-.eyebrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:19px;border-bottom:1px solid var(--line);color:var(--teal)}
-.stamp{color:var(--muted);letter-spacing:.03em}h1,h2,h3{margin:0;color:var(--ink);line-height:1.25;font-weight:760}
-h1{font-size:clamp(34px,4.35vw,63px);letter-spacing:-.055em;margin:28px 0 13px}.hero .intro{max-width:760px;margin:0;font-size:17px;color:var(--muted)}
-.quick{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 23px}.button{font-weight:650;display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border:1px solid var(--line);border-radius:5px;text-decoration:none;background:var(--white);font-size:13px}.button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
-.metric-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{background:var(--white);border:1px solid var(--line);border-radius:7px;padding:12px 14px;min-width:0}.metric strong{display:block;font:750 clamp(25px,3.2vw,38px)/1 "Segoe UI",sans-serif;letter-spacing:-.045em;color:var(--ink);white-space:nowrap}.metric span{font-size:12px;color:var(--muted);display:block;margin-top:7px}
-.source{font-size:12px;color:var(--muted);margin:9px 0 0}.source a{margin-right:9px}
-section{border-top:1px solid var(--line);padding:38px 0;scroll-margin-top:15px}.section-label{color:var(--teal);margin-bottom:6px}
-h2{font-size:clamp(26px,3.25vw,40px);letter-spacing:-.038em;margin-bottom:9px}h3{font-size:19px;margin-bottom:7px}p{margin:0 0 10px}.lead{max-width:850px;color:var(--muted);margin-bottom:18px}
-.grid2,.grid3{display:grid;gap:12px;align-items:start}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.card{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:7px;padding:17px}.card p:last-child{margin-bottom:0}.key{display:block;color:var(--teal);margin-bottom:7px}
-.scroll-table{overflow-x:auto;background:var(--white);border:1px solid var(--line);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th,td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8ece6;color:var(--ink);font-weight:700}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:650;color:var(--ink)}
-.weights{display:grid;grid-template-columns:40fr 35fr 25fr;gap:1px;overflow:hidden;margin:16px 0 5px;border-radius:6px}.weights div{padding:10px 13px;background:#23545a;color:#fff;font-size:12px}.weights div:nth-child(2){background:#316f68}.weights div:nth-child(3){background:#46645e}.weights b{margin-right:8px;font-size:19px;display:inline-block}
-.flow{list-style:none;padding:0;display:grid;gap:7px;margin:0 0 12px}.flow li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:11px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:6px;padding:11px 13px}.flow .step{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:var(--light-teal);color:#076b60;font:700 13px "Consolas",monospace}.flow strong{color:var(--ink);display:block;line-height:1.2}.flow small{color:var(--muted);font-size:13px}
-.branch{background:var(--light-teal);border-left:3px solid var(--teal);padding:13px 14px;margin-top:12px;border-radius:0 5px 5px 0;font-size:14px}.branch strong{color:var(--ink)}.branch p:last-child{margin-bottom:0}
-.skill{background:#173640;color:#e7f2ef;border-radius:7px;overflow:hidden;min-height:100%;font-size:14px}.skill-head{padding:13px 16px;background:#224650;display:flex;align-items:center;justify-content:space-between;gap:8px}.skill-head code{color:#fff;font-weight:700}.skill-head a{color:#cafbee;font-size:12px;white-space:nowrap}.skill-body{padding:15px 16px}.skill h3{color:#fff;font-size:21px}.skill .key{color:#83d7c2}.skill p{margin-bottom:10px}.skill p:last-child{margin-bottom:0}.skill code{overflow-wrap:anywhere}
-.case{margin-bottom:12px}.case .grid2{margin-top:11px}.case-meta{color:var(--muted);font-size:13px}.tag{display:inline-block;font-size:11px;font-weight:700;white-space:nowrap;background:var(--light-teal);color:#0c6658;border-radius:4px;padding:1px 6px}.tag.pending{background:var(--gold-bg);color:var(--gold)}.case-head{display:flex;justify-content:space-between;gap:9px;align-items:flex-start}
-.exp{border-top:3px solid #9aaea4}.exp.best{border-top-color:var(--teal)}.exp .num{font:750 35px/1 "Segoe UI",sans-serif;letter-spacing:-.055em;color:#0b6d62;display:block;margin:12px 0 6px}.exp p{font-size:13px}.exp h3{font-size:17px}.exp a{font-size:12px}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.figs figure{margin:0;background:var(--white);border:1px solid var(--line);border-radius:6px;overflow:hidden}.figs img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#eeeae0}.figs figcaption{padding:9px 11px;font-size:12px;color:var(--muted)}.figs b{color:var(--ink);display:block}
-.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 0}.links a{display:block;padding:9px 11px;background:var(--white);border:1px solid var(--line);border-radius:5px;font-size:13px;text-decoration:none}.links a:hover{text-decoration:underline}
-.closeout{padding:10px 0 34px;color:var(--muted);font-size:12px}code{font-family:Consolas,"Microsoft YaHei UI",monospace;font-size:.95em;overflow-wrap:anywhere}
-@media(max-width:950px){.shell{--rail-width:190px}.rail{padding-inline:12px}.grid3,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:690px){.shell{display:block;background:none}.rail{position:static;height:auto;gap:13px;padding:16px}.brand b{display:inline;font-size:20px}.brand span{margin-top:3px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav a{padding:5px 8px}.rail-foot{display:none}main{padding-inline:16px}.hero{padding-top:20px}.metric-row{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3,.figs,.links{grid-template-columns:1fr}.weights div{padding:8px}.weights b{display:block}.eyebrow{font-size:10px}section{padding:29px 0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.shell{display:block;background:none}.rail,.quick{display:none}main{padding:0}.wrap{max-width:none}body{background:#fff;font-size:11pt}section{break-before:auto}.card,.skill,table,figure{break-inside:avoid}}
-</style>
-<style>
-.page-nav{padding-bottom:12px;border-bottom:1px solid #39525a}
-.rail .page-nav+.guide-toc{margin-top:-14px}
-.guide-toc a{font-size:12px;padding-block:6px}
-.guide-toc a b{font-size:10px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bio-PerturbKnowledge · ECE449 Benchmark 1 科研工作台</title>
+  <link rel="stylesheet" href="presentation/workbench.css?v=20261208_0225">
+  <script src="scripts/workbench-charts.js?v=20261208_0225" defer></script>
+  <script src="scripts/classroom-live.js?v=20261208_en3" defer></script>
 </head>
 <body>
-<div class="shell">
-<aside class="rail"><div class="brand"><b>ECE449<br>Project 1</b><span>本地课堂演示</span></div>
-<nav class="page-nav" aria-label="页面切换"><a href="ECE449-project-progress.html#classroom-demo" aria-current="page"><b>01</b> 课堂演示</a><a href="task-guide.html#overview"><b>02</b> 任务讲解</a></nav></aside>
-<main><div class="wrap">
-  <section id="classroom-demo">
-    <div class="section-label">WINDOWS / LOCAL RUN</div><h2>课堂演示运行台</h2>
-    <p class="lead">点启动后，课堂工作流会检索 PubMed，关联 Lalli 的公开数据，核验、计算并导出。点击任一条轨迹查看真实调用和回执。</p>
-    <div class="live-review">
-      <h3>现场抽查</h3>
-      <p>先选研究，再选一条记录。可查看本轮 Lalli 结果、归档 Jost 实算，以及 Replogle 退回案例。</p>
-      <div class="audit-picker">
-        <label>研究<select id="audit-study"><option value="lalli">Lalli · 课堂实跑</option><option value="jost">Jost · 归档实算</option><option value="replogle">Replogle · 退回补证</option></select></label>
-        <label>比较记录<select id="audit-record"></select></label>
-        <button class="live-button primary" id="audit-open" type="button">打开记录</button>
-        <button class="live-button" id="live-draw" type="button">随机抽查</button>
+  <div class="wb-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="wb-rail">
+      <div class="wb-brand">
+        <div class="wb-brand-badge"><span class="pulse-dot"></span>BENCHMARK 1</div>
+        <h1>Bio-Perturb<br>Knowledge</h1>
+        <p>ECE449 · 单细胞 CRISPRi 双 Skill 工作台</p>
       </div>
-      <p id="audit-scope" class="audit-scope" aria-live="polite"></p>
-    </div>
-    <div class="live-shell">
-      <header class="live-header">
-        <div><span class="live-brand">ECE449 / 运行轨迹</span><span class="live-run-id" id="live-run-id"></span><span class="live-run-id" id="live-run-provider"></span></div>
-        <span class="live-status" id="live-status" role="status">连接运行台</span>
-      </header>
-      <div class="live-request">
-        <div><h3>从论文检索到模型样例</h3><p>Lalli 课堂案例 · 联网检索论文 · 矩阵在这台电脑计算</p></div>
-        <button class="live-button primary" id="live-start" type="button" disabled>▶ 启动演示</button>
-        <a class="live-button primary" id="live-open" hidden href="http://127.0.0.1:8895/#classroom-demo">打开实时运行台 ↗</a>
-      </div>
-      <div class="live-settings">
-        <label>联网查找论文与来源
-          <input id="live-search-query" type="text" maxlength="300" value="Lalli neuronal differentiation" aria-label="论文主题或作者">
-        </label>
-        <button id="live-search-button" class="live-button" type="button">联网搜索</button>
-        <span id="live-search-status" role="status">检索结果和下载文件保存在项目本地 downloads。</span>
-        <div id="live-search-results" class="live-actions"></div>
-      </div>
-      <div class="live-settings" id="live-settings">
-        <label>运行模式<select id="live-provider"><option value="deepseek">DeepSeek API</option><option value="local">课堂固定流程</option></select></label>
-        <div class="live-provider-fields" id="live-provider-fields">
-          <label>模型<select id="live-model"><option value="deepseek-flash">DeepSeek Flash</option><option value="deepseek-v4-pro">DeepSeek V4 Pro</option></select></label>
-          <label>DeepSeek API Key<input id="live-api-key" type="password" placeholder="在此输入你自己的 Key" autocomplete="off" spellcheck="false" maxlength="512"></label>
-          <p>DeepSeek 审核公开论文和 GEO 样本。Key 仅用于本轮请求，启动后清空，日志中不保存。</p>
+
+      <nav class="wb-nav" role="tablist" aria-label="工作台视图切换">
+        <button class="wb-nav-btn active" data-tab="studio" role="tab" aria-selected="true" type="button">
+          <span class="wb-nav-idx">01</span>
+          <span>实时双 Skill 运行台</span>
+          <span class="wb-nav-pill">LIVE</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="atlas" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">02</span>
+          <span>扰动知识图谱与抽查</span>
+          <span class="wb-nav-pill" id="nav-atlas-count">16</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="experiments" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">03</span>
+          <span>对照实验与消融实验室</span>
+          <span class="wb-nav-pill">3 LABS</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="architecture" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">04</span>
+          <span>双 Skill 架构与防泄漏</span>
+          <span class="wb-nav-pill">v1.1</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="benchmark" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">05</span>
+          <span>Benchmark 1 交付与答辩</span>
+          <span class="wb-nav-pill">KIT</span>
+        </button>
+      </nav>
+
+      <div class="wb-rail-meta">
+        <div class="wb-rail-stat"><span>服务状态</span><strong id="rail-service-state">检测中…</strong></div>
+        <div class="wb-rail-stat"><span>证据定位总数</span><strong>91+</strong></div>
+        <div class="wb-rail-stat"><span>盲测严格引用</span><strong>30 / 30</strong></div>
+        <div class="wb-theme-row">
+          <button class="wb-rail-btn" id="theme-toggle" type="button">🌙 深色科研</button>
+          <a class="wb-rail-btn" href="/presentation/workbench-en.html">🌐 English</a>
         </div>
       </div>
-      <p class="live-notice" id="live-notice" hidden></p>
-      <div class="live-trace-label"><span>执行轨迹</span><span id="live-tally"></span></div>
-      <ol class="live-trace" id="live-trace" aria-label="执行轨迹"><li class="live-empty">等待启动。真实的 Skill、搜索与工具回执会依次出现在这里。</li></ol>
-      <div class="live-output" id="live-result" hidden>
-        <h3>本轮产物</h3>
-        <p id="live-result-text"></p>
-        <div id="live-result-records" class="live-actions"></div>
-        <div id="live-result-files" class="live-artifact-groups"></div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="wb-main">
+      <div class="wb-wrap">
+        <!-- Global Executive Hero -->
+        <header class="wb-hero">
+          <div>
+            <div class="wb-hero-kicker">ECE449 PROJECT 1 · VERIFIABLE SINGLE-CELL PERTURBATION AGENT</div>
+            <h2>从公开 CRISPRi 论文到可复跑、防泄漏的模型数据</h2>
+            <p>
+              由 <code>retrieve-link v1.1</code> 与 <code>validate-compare-export v1.1</code> 驱动的端到端科研 Agent：
+              自动检索论文与 GEO 样本、联接真实单细胞条码与表达矩阵、执行严格准入拦截与退回补证，并在本机完成 CP10K + log1p 响应重算与 SHA256 校验导出。
+            </p>
+            <div class="wb-hero-actions">
+              <button class="wb-btn primary" id="hero-start-btn" type="button">▶ 启动实时端到端实跑</button>
+              <button class="wb-btn" id="hero-random-audit" type="button">🎲 课堂随机抽查一条记录</button>
+              <button class="wb-btn ghost" data-jump="experiments" type="button">📊 打开消融与对照实验</button>
+            </div>
+          </div>
+          <div class="wb-kpi-grid" aria-label="核心指标">
+            <div class="wb-kpi"><strong id="kpi-screened">33 → 11</strong><span>初筛候选 / 深度提取研究</span></div>
+            <div class="wb-kpi"><strong id="kpi-records">13 + 3</strong><span>归档核验 + Lalli 实时验收</span></div>
+            <div class="wb-kpi"><strong>4 → 0</strong><span>准入消融：错误放行数归零</span></div>
+            <div class="wb-kpi"><strong>30 / 30</strong><span>双 Skill v1.1 盲测严格引文</span></div>
+          </div>
+        </header>
+
+        <!-- VIEW 01: LIVE DUAL-SKILL STUDIO -->
+        <section class="wb-view active" id="view-studio" data-view="studio">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">01 / LIVE AGENT STUDIO</div>
+              <h2>实时双 Skill 运行台</h2>
+              <p class="lead wb-lead">实时串流 PubMed 检索、GEO 样本核验、论文正文获取、可选 DeepSeek 初审与本机单细胞矩阵计算。点击任意流程图节点或轨迹行即可检查原始调用与回执。</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="wb-tag info" id="live-run-id">未运行</span>
+              <span class="wb-tag live" id="live-run-provider">等待模式</span>
+              <span class="live-status-pill" id="live-status" data-state="idle">连接运行台…</span>
+            </div>
+          </div>
+
+          <!-- Always-Visible Dual-Skill Pipeline DAG -->
+          <div class="wb-card" style="margin-bottom:16px;padding:14px 18px 10px">
+            <div class="wb-card-head" style="margin-bottom:8px">
+              <div>
+                <h3 style="margin:0">双 Skill 端到端实时执行流程图 (Dual-Skill Pipeline)</h3>
+                <p class="canvas-subtitle" style="margin:3px 0 0">常驻展示 Skill 1（检索提取与联接）→ Skill 2（7 道硬核验、响应重算与防泄漏导出）及缺证退回闭环；点击任意节点可查看该步调用与回执。</p>
+              </div>
+            </div>
+            <div class="dag-wrap" id="pipeline-dag"></div>
+          </div>
+
+          <!-- Interactive Knowledge Canvas Board (Mind-Map) -->
+          <div class="wb-card canvas-card-shell" style="margin-bottom:16px">
+            <div class="wb-card-head canvas-head">
+              <div>
+                <h3>论文检索筛选与扰动知识脑图画板 (Interactive Canvas)</h3>
+                <p class="canvas-subtitle">同屏展示「PubMed 主题检索 4 篇候选 → 锁定 2 篇入选（Lalli 2020 端到端实跑 + Tian 2019 归档核验）& 分流其余候选 → GEO 矩阵与扰动响应导出」。支持拖拽平移、滚轮缩放与点击溯源。</p>
+              </div>
+              <div class="canvas-controls">
+                <div class="seg-group" id="canvas-mode-tabs">
+                  <button class="seg-btn active" data-canvas-mode="run" type="button">🧬 实跑论文脑图</button>
+                  <button class="seg-btn" data-canvas-mode="search" type="button">🔍 联网检索脑图</button>
+                </div>
+                <div class="canvas-zoom-bar" id="canvas-zoom-bar">
+                  <button class="wb-btn sm ghost" id="canvas-zoom-out" type="button" title="缩小">−</button>
+                  <span class="canvas-zoom-label" id="canvas-zoom-label">100%</span>
+                  <button class="wb-btn sm ghost" id="canvas-zoom-in" type="button" title="放大">+</button>
+                  <button class="wb-btn sm ghost" id="canvas-zoom-fit" type="button" title="自适应居中">⌖ 居中</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-split-layout">
+              <div class="canvas-stage" id="knowledge-canvas-stage" aria-label="交互式论文与扰动脑图画板">
+                <div class="canvas-viewport" id="knowledge-canvas-viewport">
+                  <svg class="canvas-edges" id="knowledge-canvas-edges"></svg>
+                  <div class="canvas-nodes" id="knowledge-canvas-nodes"></div>
+                </div>
+                <div class="canvas-hint">🖱️ 拖拽空白处平移 · 滚轮缩放 · 点击任意节点卡片查看论文摘要与原始回执</div>
+              </div>
+              <aside class="canvas-trace-rail" aria-label="右侧实时运行轨迹">
+                <div class="canvas-trace-rail-head">
+                  <span>EXECUTION TRACE · 运行流</span>
+                  <span id="live-tally" class="trace-rail-tally">等待启动</span>
+                </div>
+                <ol class="live-trace" id="live-trace" aria-label="执行轨迹">
+                  <li class="live-empty">点击下方「启动端到端实跑」后，PubMed 检索、PMC 全文、GEO 核验与双 Skill 轨迹将在此逐条实时滚动。</li>
+                </ol>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Controls & Mode -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="topic-bar">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+                <label class="live-field" style="flex:1;min-width:260px">
+                  研究主题 / PubMed 检索词（可切换任意主题实时联网找论文并汇总数据）
+                  <input class="wb-input" id="live-topic-query" type="text" value="(neuronal differentiation OR human neurons) AND single-cell AND CRISPRi" maxlength="300" style="width:100%">
+                </label>
+                <label class="live-field">
+                  发表时间段（起始）
+                  <select class="wb-select" id="live-year-from" style="width:102px">
+                    <option value="">不限</option>
+                    <option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+                  </select>
+                </label>
+                <label class="live-field">
+                  发表时间段（结束）
+                  <select class="wb-select" id="live-year-to" style="width:102px">
+                    <option value="">不限</option>
+                    <option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option>
+                  </select>
+                </label>
+              </div>
+              <div class="topic-presets">
+                <button class="wb-btn sm ghost topic-preset-btn active" type="button" data-topic="(neuronal differentiation OR human neurons) AND single-cell AND CRISPRi">🧬 默认：神经分化 (Lalli 全实算)</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(K562[Title/Abstract] OR leukemia[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;Perturb-seq&quot;[Title/Abstract]) AND single-cell">🩸 K562 白血病 CRISPRi</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(&quot;T cell&quot;[Title/Abstract] OR &quot;T cells&quot;[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;Perturb-seq&quot;[Title/Abstract]) AND single-cell">🛡️ 免疫 T 细胞 CRISPRi</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(microglia[Title/Abstract] OR astrocyte[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;CROP-seq&quot;[Title/Abstract]) AND single-cell">🧠 胶质细胞 / 神经退行</button>
+              </div>
+            </div>
+            <div class="live-toolbar">
+              <div class="live-controls-row" id="live-settings">
+                <label class="live-field">
+                  运行模式
+                  <select class="wb-select" id="live-provider">
+                    <option value="bohr">Bohr API · DeepSeek V4.1（本机 .env.local 专属）</option>
+                    <option value="local">课堂固定流程（无需 Key · 本机全实算）</option>
+                    <option value="deepseek">DeepSeek 官方 API</option>
+                  </select>
+                </label>
+                <div id="live-bohr-fields" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                  <label class="live-field">
+                    Bohr 模型
+                    <input class="wb-input" id="live-bohr-model" type="text" value="deepseek-v4.1-flash-1017" maxlength="100" style="width:195px">
+                  </label>
+                  <label class="live-field">
+                    临时 Key（若已配 .env.local 可留空，绝不上传 Git）
+                    <input class="wb-input" id="live-bohr-key" type="password" placeholder="已读取本机 .env.local 时可留空" autocomplete="off" spellcheck="false" maxlength="512" style="width:240px">
+                  </label>
+                  <span class="wb-tag info" id="bohr-env-badge">检测本机 .env.local…</span>
+                </div>
+                <div id="live-provider-fields" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" hidden>
+                  <label class="live-field">
+                    模型
+                    <select class="wb-select" id="live-model">
+                      <option value="deepseek-flash">deepseek-flash</option>
+                      <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+                      <option value="deepseek-chat">deepseek-chat</option>
+                      <option value="deepseek-reasoner">deepseek-reasoner</option>
+                    </select>
+                  </label>
+                  <label class="live-field">
+                    DeepSeek API Key（填一次自动保存本机，或留空自动读取 .env.local）
+                    <input class="wb-input" id="live-api-key" type="password" placeholder="已读取本机 .env.local，可留空或输入新 Key" autocomplete="off" spellcheck="false" maxlength="512" style="width:260px">
+                  </label>
+                  <span class="wb-tag ok" id="ds-env-badge">✓ 已自动关联本机 .env.local，留空可直接跑</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="wb-btn primary" id="live-start" type="button" disabled>▶ 启动端到端实跑</button>
+                <a class="wb-btn primary" id="live-open" hidden href="http://127.0.0.1:8895/#studio">打开本机实时运行台 ↗</a>
+              </div>
+            </div>
+
+            <p class="live-notice" id="live-notice" hidden></p>
+          </div>
+
+          <!-- Live Run Result & Real Differential Expression Chart -->
+          <div class="wb-card" id="live-result" hidden style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>本轮实时计算产物与差异表达图谱</h3>
+                <p id="live-result-text" style="margin:4px 0 0;font-size:13px;color:var(--muted)"></p>
+              </div>
+              <div id="live-result-records" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+            </div>
+
+            <div id="live-response-viz-wrap" style="margin:14px 0;padding:14px;border-radius:12px;background:var(--bg-elev);border:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+                <div>
+                  <strong style="color:var(--ink);font-size:14px">真实重算 Top 差异表达基因 (Δ mean log1p CP10K)</strong>
+                  <span id="live-viz-meta" style="display:block;font-size:12px;color:var(--muted)">直接读取本轮生成的 33,756 维响应 CSV</span>
+                </div>
+                <div class="seg-group" id="live-viz-tabs">
+                  <button class="seg-btn active" data-target="ADNP" type="button">ADNP</button>
+                  <button class="seg-btn" data-target="ARID1B" type="button">ARID1B</button>
+                  <button class="seg-btn" data-target="CHD8" type="button">CHD8</button>
+                </div>
+              </div>
+              <div id="live-response-chart" class="chart-box"></div>
+            </div>
+
+            <div id="live-result-files" class="artifact-groups"></div>
+          </div>
+
+          <!-- Interactive Open Literature Search -->
+          <div class="wb-card">
+            <div class="wb-card-head">
+              <h3>公开文献联网检索入口 (OpenAlex / PubMed)</h3>
+              <span class="wb-tag info" id="live-search-status">结果自动归档至 downloads/web-search</span>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <input class="wb-input" id="live-search-query" type="text" maxlength="300" value="Lalli neuronal differentiation CRISPRi" style="flex:1;min-width:240px" aria-label="论文主题或作者">
+              <button class="wb-btn primary" id="live-search-button" type="button">🔍 联网检索论文</button>
+            </div>
+            <div id="live-search-results" class="search-cards"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 02: 16-RECORD KNOWLEDGE ATLAS & CLASSROOM SPOT-CHECK -->
+        <section class="wb-view" id="view-atlas" data-view="atlas">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">02 / PERTURBATION KNOWLEDGE ATLAS</div>
+              <h2>16 条单细胞扰动比较记录全景与现场抽查</h2>
+              <p class="wb-lead">汇总全部 13 条归档验证记录（覆盖 10 项研究）与 3 条 Lalli 独立实跑记录。支持按细胞系、准入层级与基因实时检索，点击任意卡片即可进入“三问答辩抽查视图”。</p>
+            </div>
+            <button class="wb-btn primary" id="atlas-random-btn" type="button">🎲 随机抽查一条记录</button>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="filter-bar">
+              <input class="wb-input" id="atlas-search" type="search" placeholder="搜索基因、研究 ID、细胞系或 GEO 编号（如 SPI1, K562, GSM...）" style="flex:1;min-width:240px">
+              <div class="seg-group" id="atlas-tier-filter">
+                <button class="seg-btn active" data-tier="all" type="button">全部 (16)</button>
+                <button class="seg-btn" data-tier="admitted" type="button">实时准入 (3)</button>
+                <button class="seg-btn" data-tier="verified" type="button">归档核验 (12)</button>
+                <button class="seg-btn" data-tier="linked_only" type="button">退回待补证 (1)</button>
+              </div>
+            </div>
+            <div class="filter-bar" id="atlas-cell-chips" style="margin-bottom:0"></div>
+          </div>
+
+          <div class="atlas-grid" id="atlas-grid">
+            <div class="wb-card">正在加载扰动知识图谱…</div>
+          </div>
+        </section>
+
+        <!-- VIEW 03: EXPERIMENTS & ABLATION LAB -->
+        <section class="wb-view" id="view-experiments" data-view="experiments">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">03 / EXPERIMENTS & ABLATION LAB</div>
+              <h2>对照实验、准入规则消融与双 Skill 盲测实验室</h2>
+              <p class="wb-lead">所有图表均直接解析仓库内真实 CSV 实验结果动态绘制，零外部依赖、支持悬停查看精确数值与交互切换消融开关。</p>
+            </div>
+          </div>
+
+          <!-- Benchmark 1 Evaluation Metrics Matrix -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>Benchmark 1 核心评测指标矩阵 (Evaluation Metrics Matrix)</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">从覆盖产出、准入安全、盲测溯源精度、生物学复现四个维度量化展示系统效果与基线对比。</p>
+              </div>
+              <span class="wb-tag ok">4 维度 · 10 项实测指标</span>
+            </div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>评测维度</th><th>核心指标 (Metric)</th><th>基线 / 课程要求</th><th>本系统 (Dual-Skill v1.1)</th><th>关键结论</th></tr></thead>
+                <tbody>
+                  <tr><td><b>1. 覆盖与产出</b></td><td>初筛 / 提取 / 可计算比较记录</td><td>要求 ≥30 篇 / ≥10 研究</td><td><b>33 篇 / 11 研究 / 16 条记录</b></td><td><span class="wb-tag ok">超额达标 · 91+ 证据定位</span></td></tr>
+                  <tr><td><b>2. 准入安全性</b></td><td>错误放行数 (False Admissions ↓)</td><td>4 / 4 (100% 误放行)</td><td><b>0 / 4 (0% 误放行)</b></td><td><span class="wb-tag ok">风险归零 · 7/7 总体 100%</span></td></tr>
+                  <tr><td><b>3. 盲测溯源精度</b></td><td>严格证据定位准确率 (Strict Citation ↑)</td><td>26 / 30 (86.7%)</td><td><b>30 / 30 (100.0%)</b></td><td><span class="wb-tag ok">+13.3% · 事实 35/35 · 准入 5/5</span></td></tr>
+                  <tr><td><b>4. 生物学复现</b></td><td>Jost 目标敲低 & 30 次对照敏感性</td><td>—</td><td><b>-77.6% ~ -87.9% · 30/30 方向一致</b></td><td><span class="wb-tag info">r = 0.796–0.937 · 零数据泄漏</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Experiment 1: Side-by-Side Gate Ablation -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>实验一：Skill 2 核验闸门消融对比（w/o Skill 2 vs w/ Skill 2）</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">同一张表同屏对比「w/o Skill 2（无核验闸门）」与「w/ Skill 2（启用完整核验）」在 7 个测试案例上的判定结果、总体正确率与具体错误/拦截原因。</p>
+              </div>
+            </div>
+            <div id="gate-ablation-board"></div>
+          </div>
+
+          <!-- Experiment 2: Control Sensitivity (30 re-runs) -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>实验二：非靶向对照子集敏感性（3 基因 × 10 子集 = 30 次真实重算）</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">固定 Jost 扰动组，依次替换为 10 个独立 NTC guide 子集重算响应。所有 30 次重算的目标基因变化方向 100% 保持为负，但全基因组相关系数随对照选择波动（证明对照组细胞清单必须随记录持久化）。</p>
+              </div>
+              <div class="seg-group" id="sens-metric-toggle">
+                <button class="seg-btn active" data-metric="r" type="button">全基因相关 Pearson r</button>
+                <button class="seg-btn" data-metric="delta" type="button">目标 Δ log1p CP10K</button>
+              </div>
+            </div>
+            <div id="control-sensitivity-chart" class="chart-box"></div>
+          </div>
+
+          <!-- Experiment 3: Blind Retest + Jost Knockdown -->
+          <div class="wb-grid-2">
+            <div class="wb-card">
+              <div class="wb-card-head">
+                <h3>实验三：三臂独立 Agent 匿名盲测 (K19 / K57 / K86)</h3>
+                <span class="wb-tag ok">26 → 30 满分</span>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-top:0">相同 5 案例与冻结 SHA256 资料包，三组均独立上下文执行并匿名评分。双 Skill v1.1 将严格证据定位提升至 30/30。</p>
+              <div id="blind-bar-chart" class="chart-box"></div>
+            </div>
+
+            <div class="wb-card">
+              <div class="wb-card-head">
+                <h3>Jost 2020 同批次三条件目标基因抑制复现</h3>
+                <span class="wb-tag info">共享 779 NTC</span>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-top:0">按目标基因平均 CP10K 相对变化衡量，三个独立目标均稳定复现 77.6%–87.9% 的显著敲低。</p>
+              <div id="jost-kd-chart" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-top:16px">
+            <div class="wb-card-head">
+              <h3>盲测差异字段逐项诊断（v1.1 精准消除 4 处引文污染）</h3>
+              <button class="wb-btn sm" data-preview-file="reports/workflow_runs/agent-blind-retest-20261118/复测报告.md" data-preview-title="双 Skill 1.1 盲测复测报告" type="button">查看完整复测报告 ›</button>
+            </div>
+            <div id="blind-heatmap-box"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 04: DUAL-SKILL ARCHITECTURE & LEAKAGE GUARD -->
+        <section class="wb-view" id="view-architecture" data-view="architecture">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">04 / AGENT, SKILLS & SCHEMA</div>
+              <h2>双 Skill 职责边界与模型防信息泄漏防火墙</h2>
+              <p class="wb-lead">课程评分中 Agent / Tool / Skill 与数据表示占核心 40%。系统严格分离“事实提取与联接”和“准入核验与防泄漏导出”两层决策。</p>
+            </div>
+          </div>
+
+          <div class="wb-grid-2" style="margin-bottom:16px">
+            <article class="wb-card">
+              <div class="wb-card-head">
+                <div>
+                  <span class="wb-tag live">SKILL 1 · v1.1</span>
+                  <h3 style="margin-top:6px"><code>retrieve-link</code> · 检索、提取与关联</h3>
+                </div>
+                <button class="wb-btn sm" data-preview-file="skills/retrieve-link/SKILL.md" data-preview-title="skills/retrieve-link/SKILL.md" type="button">阅读规范 ›</button>
+              </div>
+              <p style="font-size:13.5px">从 PubMed / GEO / 论文正文与补充表区分研究级与比较级信息；通过 <code>scripts/read_record.py</code> 按作者标签将扰动组与对照组细胞精确联接到表达矩阵。</p>
+              <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted)">
+                <li>强制字段级直接证据绑定，背景说明与工具回执分离。</li>
+                <li>仅在证明去除 GEM 后缀键唯一后才执行联接，禁止跨样本猜测。</li>
+                <li>接收 Skill 2 退回指令，针对具体缺失字段做定向补证。</li>
+              </ul>
+            </article>
+
+            <article class="wb-card">
+              <div class="wb-card-head">
+                <div>
+                  <span class="wb-tag info">SKILL 2 · v1.1</span>
+                  <h3 style="margin-top:6px"><code>validate-compare-export</code> · 验证、比较与导出</h3>
+                </div>
+                <button class="wb-btn sm" data-preview-file="skills/validate-compare-export/SKILL.md" data-preview-title="skills/validate-compare-export/SKILL.md" type="button">阅读规范 ›</button>
+              </div>
+              <p style="font-size:13.5px">按 <code>workflow-contract.md</code> 接收候选证据包，先于任何数值计算做出「准入描述性计算 / 仅展示 / 退回补证」判定。</p>
+              <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted)">
+                <li>分别核验联接可用性（条码唯一、两组互斥、零深度检查）与尺度依据。</li>
+                <li>尺度缺证（如 Replogle RPE1）强制阻断计算并退回 <code>scale_provenance</code>。</li>
+                <li>执行 CP10K + log1p 响应重算、SHA256 文件指纹与逐基因独立复核。</li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Leakage Firewall -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <h3>模型接口防泄漏白名单防火墙 (Input / Target Schema Firewall)</h3>
+              <button class="wb-btn sm" data-preview-file="data/response_schema.json" data-preview-title="data/response_schema.json" type="button">查看 Schema JSON ›</button>
+            </div>
+            <div class="firewall-grid">
+              <div class="firewall-col allow">
+                <span class="wb-tag ok">✓ ALLOWED IN MODEL INPUT (实验前已知)</span>
+                <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">仅允许实验设计阶段可得的上下文与未扰动基线进入模型输入特征：</p>
+                <div class="field-pill-list">
+                  <span class="field-pill">target_gene</span>
+                  <span class="field-pill">cell_line</span>
+                  <span class="field-pill">organism</span>
+                  <span class="field-pill">modality (CRISPRi)</span>
+                  <span class="field-pill">X_control_mean_log1p_cp10k</span>
+                  <span class="field-pill">split_group (共享对照防划分泄漏)</span>
+                </div>
+              </div>
+              <div class="firewall-mid">
+                <span>白名单</span>
+                <span style="font-size:18px;margin:4px 0">🛡</span>
+                <span>严格隔离</span>
+              </div>
+              <div class="firewall-col block">
+                <span class="wb-tag err">✕ BLOCKED FROM INPUT (留置 Target / 证据侧)</span>
+                <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">所有扰动后观测值与由结果反推的指标严格禁止进入 Input：</p>
+                <div class="field-pill-list">
+                  <span class="field-pill">Y_delta_mean_log1p_cp10k</span>
+                  <span class="field-pill">perturbed_mean</span>
+                  <span class="field-pill">knockdown_efficiency (%)</span>
+                  <span class="field-pill">author_reported_DEGs</span>
+                  <span class="field-pill">post_perturbation_viability</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-card">
+            <div class="wb-card-head">
+              <h3>双向交接契约 (<code>skills/workflow-contract.md</code>)</h3>
+              <button class="wb-btn sm" data-preview-file="skills/workflow-contract.md" data-preview-title="双向交接协议" type="button">打开全文 ›</button>
+            </div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>交接方向</th><th>必填契约字段</th><th>状态流转</th></tr></thead>
+                <tbody>
+                  <tr><td><code>Skill 1 → Skill 2</code></td><td>运行模式、研究/记录 ID、字段级证据定位、只读数据引用、联接输出、仍缺失字段</td><td><span class="wb-tag info">candidate → linked</span></td></tr>
+                  <tr><td><code>Skill 2 → Skill 1</code></td><td>记录 ID、失败检查项、缺失字段、已有证据、建议补查的具体材料位置</td><td><span class="wb-tag warn">returned / linked_only</span></td></tr>
+                  <tr><td><code>Skill 2 → 项目产物</code></td><td>分析许可及范围、组别与表达尺度、实际命令、SHA256 与数组校验结果、未解决限制</td><td><span class="wb-tag ok">admitted → verified_output</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 05: BENCHMARK 1 SUBMISSION & DEFENSE KIT -->
+        <section class="wb-view" id="view-benchmark" data-view="benchmark">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">05 / BENCHMARK 1 SUBMISSION KIT</div>
+              <h2>Benchmark 1 评分对照、交付物核查与答辩速查</h2>
+              <p class="wb-lead">逐项对齐 ECE449 课程任务书要求，提供一键预览核心源码、Schema、验收记录与答辩胶片。</p>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head"><h3>课程评分权重分布</h3><span class="wb-tag ok">核心指标全部对齐</span></div>
+            <div class="rubric-bar">
+              <div><b>40%</b>Agent、Tool、Skill 与数据表示设计</div>
+              <div><b>35%</b>项目报告与实验对比</div>
+              <div><b>25%</b>现场端到端展示与随机抽查问答</div>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head"><h3>Benchmark 1 交付物核对表</h3></div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>任务书要求</th><th>达成状态</th><th>对应项目证据与一键查看</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>筛选 ≥30 篇，≥10 项合格研究提取</td>
+                    <td><span class="wb-tag ok">已超额完成</span></td>
+                    <td>33 项筛选依据，11 项研究深度提取，16 条可检视比较记录（<button class="wb-btn sm ghost" data-jump="atlas" type="button">打开 16 条全景图谱 ›</button>）</td>
+                  </tr>
+                  <tr>
+                    <td>≥2 个可执行自定义 Tool 与 ≥2 个实际 Skill</td>
+                    <td><span class="wb-tag ok">已实跑验收</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/read_record.py" data-preview-title="通用矩阵读取与 7 道硬校验 (read_record.py)" type="button">通用矩阵读取与 7 道硬校验 (read_record.py)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/classroom_lalli.py" data-preview-title="Lalli 联接/核验/响应重算流水线 (classroom_lalli.py)" type="button">Lalli 联接与响应重算 (classroom_lalli.py)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/classroom_validate.py" data-preview-title="SHA256 封条与防泄漏 NPZ 导出校验 (classroom_validate.py)" type="button">SHA256 与防泄漏导出校验 (classroom_validate.py)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>结构化记录、Schema 与证据定位索引</td>
+                    <td><span class="wb-tag ok">可逐条回查</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="data/response_schema.json" data-preview-title="扰动-响应分层数据模式 (response_schema.json)" type="button">扰动-响应分层数据模式 (response_schema.json)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/evidence_index.json" data-preview-title="91 条字段级可定位证据索引 (evidence_index.json)" type="button">91 条字段级证据索引 (evidence_index.json)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>≥3 条件实算比较 + ≥1 项对照/消融实验</td>
+                    <td><span class="wb-tag ok">3 项完整实验</span></td>
+                    <td>Jost 30 次对照敏感性 + 7 例准入规则消融 (4→0) + 3 臂匿名盲测 (26→30)（<button class="wb-btn sm ghost" data-jump="experiments" type="button">查看交互图表 ›</button>）</td>
+                  </tr>
+                  <tr>
+                    <td>≥1 条防泄漏 Input / Target 转换示例</td>
+                    <td><span class="wb-tag ok">Jost + Lalli 双验证</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/workflow_runs/acceptance-20261118/lalli-validation.json" data-preview-title="Lalli 模型数组防泄漏与零误差校验报告 (lalli-validation.json)" type="button">Lalli 3×33,756 防泄漏校验 (lalli-validation.json)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/model_examples.json" data-preview-title="Jost Input/Target 模型转换示例 (model_examples.json)" type="button">Jost 3×33,694 模型转换示例 (model_examples.json)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>课堂端到端演示、PPT 与口头讲稿</td>
+                    <td><span class="wb-tag live">就绪</span></td>
+                    <td>
+                      <a class="wb-btn sm ghost" href="reports/crispri-project.pptx">下载 PPT ↗</a>
+                      <button class="wb-btn sm ghost" data-preview-file="项目完成逻辑与讲稿.md" data-preview-title="口头讲稿" type="button">查看口头讲稿 ›</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/workflow_runs/acceptance-20261118/验收记录.md" data-preview-title="双 Skill 项目验收记录" type="button">查看验收记录 ›</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="wb-card">
+            <div class="wb-card-head"><h3>答辩关键页预览 (Presentation Showcase)</h3></div>
+            <div class="slide-grid">
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-03.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-03.jpg" alt="答辩第 3 页"></a>
+                <figcaption><span>Slide 03 · 架构与分工</span><a href="reports/presentation-slides/slide-03.jpg" target="_blank" rel="noopener">原图 ↗</a></figcaption>
+              </figure>
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-07.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-07.jpg" alt="答辩第 7 页"></a>
+                <figcaption><span>Slide 07 · 记录字段结构</span><a href="reports/presentation-slides/slide-07.jpg" target="_blank" rel="noopener">原图 ↗</a></figcaption>
+              </figure>
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-09.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-09.jpg" alt="答辩第 9 页"></a>
+                <figcaption><span>Slide 09 · Jost 响应结果</span><a href="reports/presentation-slides/slide-09.jpg" target="_blank" rel="noopener">原图 ↗</a></figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
-    <dialog class="live-dialog" id="live-dialog" aria-labelledby="live-dialog-title">
-      <header><div><span class="live-brand" id="live-dialog-kind"></span><h3 id="live-dialog-title"></h3></div><form method="dialog"><button type="submit" class="live-button" aria-label="关闭详情">关闭 ×</button></form></header>
-      <div id="live-dialog-content"></div>
-    </dialog>
-    <dialog class="live-dialog receipt-dialog" id="receipt-dialog" aria-labelledby="receipt-dialog-title">
-      <header><div><span class="live-brand">核验依据</span><h3 id="receipt-dialog-title"></h3></div><form method="dialog"><button type="submit" class="live-button" aria-label="关闭回执">关闭回执 ×</button></form></header>
-      <div id="receipt-dialog-content"></div>
-    </dialog>
-  </section>
+    </main>
+  </div>
 
+  <!-- Primary Inspector Modal -->
+  <dialog class="wb-dialog" id="live-dialog" aria-labelledby="live-dialog-title">
+    <header>
+      <div>
+        <span class="wb-tag live" id="live-dialog-kind">详情</span>
+        <h3 id="live-dialog-title"></h3>
+      </div>
+      <form method="dialog"><button type="submit" class="wb-btn sm" aria-label="关闭详情">关闭 ×</button></form>
+    </header>
+    <div class="wb-dialog-body" id="live-dialog-content"></div>
+  </dialog>
 
-<section id="portable-info"><h2>本地运行说明</h2>
-<p class="lead">DeepSeek 模式使用你输入的 Key 初审论文，PubMed 与 GEO 资料通过网络获取。三组表达响应使用随包提供的公开 GEO 原文件在本机计算。事件和产物保存在 reports/workflow_runs/classroom-live。</p>
-<div class="links"><a href="README.md">打开启动说明</a><a href="data/GSM4219576/SOURCES.txt">查看公开数据来源</a></div>
-</section></div></main></div></body></html>
+  <!-- Receipt / File Preview Modal -->
+  <dialog class="wb-dialog" id="receipt-dialog" aria-labelledby="receipt-dialog-title">
+    <header>
+      <div>
+        <span class="wb-tag info">核验依据 / 源文件预览</span>
+        <h3 id="receipt-dialog-title"></h3>
+      </div>
+      <form method="dialog"><button type="submit" class="wb-btn sm" aria-label="关闭回执">关闭 ×</button></form>
+    </header>
+    <div class="wb-dialog-body" id="receipt-dialog-content"></div>
+  </dialog>
+</body>
+</html>

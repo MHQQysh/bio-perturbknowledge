@@ -1,0 +1,216 @@
+{
+  "status": "passed",
+  "csv_sha256_matched": 14,
+  "fingerprint_origin": "local",
+  "gene_delta_recomputed": true,
+  "shared_control_ids_match": true,
+  "input_keys": [
+    "baseline_array",
+    "cell_line",
+    "row",
+    "target_gene"
+  ],
+  "array_shape": [
+    14,
+    33756
+  ],
+  "independent_conditions": false,
+  "examples": [
+    {
+      "record_id": "lalli2020_Run2_ADNP",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "ADNP",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 0
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 0
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_ARID1B",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "ARID1B",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 1
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 1
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_ASH1L",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "ASH1L",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 2
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 2
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_CHD2",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "CHD2",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 3
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 3
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_CHD8",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "CHD8",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 4
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 4
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_CTNND2",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "CTNND2",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 5
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 5
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_DYRK1A",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "DYRK1A",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 6
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 6
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_HDAC5",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "HDAC5",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 7
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 7
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_MECP2",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "MECP2",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 8
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 8
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_MYT1L",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "MYT1L",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 9
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 9
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_POGZ",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "POGZ",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 10
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 10
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_PTEN",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "PTEN",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 11
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 11
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_RELN",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "RELN",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 12
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 12
+      }
+    },
+    {
+      "record_id": "lalli2020_Run2_SETD5",
+      "split_group": "GSE142078_GSM4219576_shared_NTC",
+      "Input": {
+        "target_gene": "SETD5",
+        "cell_line": "LUHMES",
+        "baseline_array": "X_control_mean_log1p_cp10k",
+        "row": 13
+      },
+      "Target": {
+        "response_array": "Y_delta_mean_log1p_cp10k",
+        "row": 13
+      }
+    }
+  ]
+}

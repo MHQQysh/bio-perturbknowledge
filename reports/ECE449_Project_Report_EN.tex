@@ -1,0 +1,387 @@
+\documentclass[10pt,twocolumn]{article}
+
+% Official ECE449 Compact NeurIPS-Inspired Report Template
+% Main text: at most 5 pages, including figures and tables.
+% References and optional appendix together: at most 2 additional pages.
+\usepackage[letterpaper,margin=0.69in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{times}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\raggedbottom
+\sloppy
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.7pt}
+\setlength{\columnsep}{0.22in}
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{6.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5pt plus 1.5pt minus 1.5pt}
+
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{5.5pt plus 1pt minus 1pt}{2.0pt}
+\titlespacing*{\subsection}{0pt}{4.2pt plus 1pt minus 1pt}{1.5pt}
+
+\setlist[itemize]{itemsep=1.0pt,topsep=1.5pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{itemsep=1.0pt,topsep=1.5pt,parsep=0pt,leftmargin=1.35em}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeborder}{HTML}{CBD5E1}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  columns=fullflexible,
+  xleftmargin=2pt,
+  xrightmargin=2pt,
+  aboveskip=2.5pt,
+  belowskip=2.5pt
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+{\LARGE\bfseries Agent-Driven Single-Cell CRISPRi Perturbation Knowledge \& Verifiable Data Construction\par}
+\vspace{2pt}
+Shihong Yuan, Chuanmiao Dong, Zhixiong Hu, Beining Chen \hfill ECE449: Machine Learning, Fall 2026\par
+\textit{ZJU--UIUC Institute (ZJUI) \quad|\quad Code \& Data Package: \texttt{bio-perturbknowledge} \quad|\quad Main Text: 5 Pages + References/Appendix: 2 Pages}\par
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{1pt}
+\noindent\textbf{Abstract.}\quad
+Single-cell CRISPR interference (CRISPRi, pairing dCas9-KRAB repression with scRNA-seq) provides essential training data for cellular perturbation response prediction, yet public studies scatter protocols across PDF text, barcode-to-sgRNA mappings across supplementary files, and raw count matrices across GEO or Figshare archives. Manual harmonization lags new screens and lacks field-level provenance, while single-shot LLM extraction suffers from citation drift, silent scale mismatches, and post-experiment data leakage. We present \texttt{bio-perturbknowledge}, a Dual-Skill closed-loop AI Agent (\texttt{retrieve-link v1.1} and \texttt{validate-compare-export v1.1}) powered by 9 custom executable Python tools, a reusable two-tier schema, an interactive live workbench, and 5 automated quality-control (QC) gates. Screening 33 candidate papers yielded 11 qualified single-cell CRISPRi studies (16 verified records across 8 human cell lines and 91+ field-level provenance locators). Compared against a reader-only baseline (42.9\% accuracy, 4/4 false-passes) and a single-LLM baseline (86.7\% strict citations), our system achieves 7/7 (100\%) gate safety, 30/30 (100\%, +13.3\%) blind strict citations, 30/30 single-NTC directional consistency on Jost 2020 (-77.6\% to -87.9\% target knockdown), 101,268 zero-error gene recomputations ($<10^{-12}$), and a 14.0\% LOOCV HVG RMSE reduction on the full 14-gene Lalli 2020 matrix ($14 \times 33{,}756$) with zero data leakage. The main limitation is that arbitrary unseen GEO barcode lookup layouts still require dataset-specific adapter logic.\par
+\vspace{1pt}
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{6pt}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+Predicting how a cell's transcriptome responds when a target gene is transcriptionally repressed is a foundational problem in machine learning for functional genomics. Single-cell CRISPRi screens (dCas9-KRAB + scRNA-seq) measure $>30{,}000$ genes across thousands of individually perturbed cells, offering direct supervision for perturbation models. However, surveying 33 candidate publications reveals four concrete engineering bottlenecks preventing direct ML ingestion (\textbf{Appendix Fig.~A1}):
+\begin{enumerate}
+  \item \textbf{Cross-Artifact Fragmentation:} Experimental context (cell line, differentiation days) sits in PDF prose, cell-barcode-to-sgRNA assignments sit in supplementary CSVs, and raw counts sit in separate GEO \texttt{.mtx}/\texttt{.h5ad} files indexed only by 16-bp DNA barcodes.
+  \item \textbf{Silent Format \& Scale Conflicts:} In Lalli et al.~\cite{lalli2020}, matrix barcodes carry a \texttt{-1} suffix absent from the lookup CSV, and PDF p.~4 states ``7 days'' differentiation while GEO \texttt{GSM4219576} states ``day 8''. Worse, Replogle et al.~\cite{replogle2022} distribute a file named \texttt{normalized} whose matrix $X$ actually stores raw integers.
+  \item \textbf{Context \& Same-Batch Control Dependence:} As shown by Tian et al.~\cite{tian2019}, knocking down \texttt{MAT2A} barely perturbs iPSCs but alters thousands of genes in neurons; contrasts are scientifically valid only against same-batch non-targeting controls (NTCs).
+  \item \textbf{Post-Experiment Data Leakage:} Naive pipelines inadvertently mix post-perturbation means or knockdown ratios into model inputs, or split perturbations that share an identical NTC baseline across train and test sets.
+\end{enumerate}
+
+\textbf{Research Question \& Contributions:} We ask whether a contract-driven Dual-Skill AI Agent can automatically discover true single-cell CRISPRi studies, align literature claims with public matrices at field-level provenance, block corrupted or scale-ambiguous files fail-closed, and export leak-free ML tensors. We contribute: (1) a strict $33 \rightarrow 11$ CRISPRi corpus (16 records, 8 cell lines, 91+ locators); (2) a Dual-Skill v1.1 closed-loop architecture with 9 custom Python tools and a 5-view live browser workbench; (3) a two-tier JSON/NPZ schema with a 4-key \texttt{Input} whitelist and \texttt{split\_group} lock; and (4) rigorous validation across gate ablations, a 3-arm blind retest, 30x single-NTC biological stress tests, and full 14-gene LOOCV modeling.
+
+\section{Related Work}
+Existing approaches to single-cell perturbation curation leave critical gaps between literature evidence and ML safety (Table~\ref{tab:related}):
+\begin{itemize}
+  \item \textbf{Manually Harmonized Benchmarks:} \textit{scPerturb}~\cite{scperturb2024} standardizes 44 public perturbation datasets into uniform \texttt{.h5ad} files. While indispensable for static benchmarking, manual curation lags newly published screens (e.g., 2025--2026 studies), records only study-level DOIs rather than field-level page/figure locators, and does not log paper-vs.-GEO metadata discrepancies.
+  \item \textbf{Raw Archive Ingestion (GEO / Figshare):} Direct downloads preserve author counts but lack unified barcode schemas or scale assertions, exposing downstream models to silent integer-vs.-log mismatches (\texttt{Replogle 2022}) or missing guide tables (\texttt{Drager 2022}~\cite{drager2022}).
+  \item \textbf{Single-Shot LLM Extraction:} Modern LLMs extract basic text entities accurately, but suffer from background-note citation contamination (13.3\% drift in our K19 baseline), cannot verify matrix integrity, and enforce no formal \texttt{Input}/\texttt{Target} firewall.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Comparison of Perturbation Curation Paradigms.}
+  \label{tab:related}
+  \begin{tabularx}{\columnwidth}{@{}>{\bfseries}l Y Y@{}}
+    \toprule
+    Paradigm & Provenance \& Matrix QC & ML Leakage Control \\
+    \midrule
+    scPerturb~\cite{scperturb2024} & Study DOI; manual offline QC & Not formally locked \\
+    Raw GEO/Figshare & Unstructured; silent scale traps & None \\
+    Single-Shot LLM & 13.3\% cite drift; no matrix check & High leakage risk \\
+    Ours (Dual-Skill) & \textbf{91+ locators; 5 Python gates} & \textbf{4-key + \texttt{split\_group}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig1_dual_skill_clean_en.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig8_raw_to_clean_wide_en.png}
+  \end{minipage}
+  \caption{\textbf{Left:} Dual-Skill v1.1 closed-loop state machine (\texttt{retrieve-link} $\leftrightarrow$ \texttt{validate-compare-export}) connected via \texttt{handoff.json} and automated \texttt{Return Loop}. \textbf{Right:} End-to-end transformation on Lalli 2020 (\texttt{GSM4219576}) from 4 fragmented raw GEO/PDF sources ($33{,}756 \times 4{,}683$) through 4-step deduplication and group-mean collapse ($2{,}436$ single-guide cells $\rightarrow 14$ rows) into modular JSON records, $33{,}756 \times 4$ CSV ledgers, and leak-free \texttt{.npz} arrays ($X, Y$).}
+  \label{fig:arch_and_schema}
+\end{figure*}
+
+\section{Methods and Experimental Setup}
+
+\subsection{Task Scope, Inclusion Gates, and 33$\rightarrow$11 Corpus}
+We define the unit of analysis as one \textbf{same-batch perturbation-vs.-NTC contrast} in a true single-cell CRISPRi screen (\texttt{dCas9-KRAB} + \texttt{scRNA-seq}). Querying PubMed and OpenAlex, we screened \textbf{33 candidate papers} against three hard inclusion criteria: (1) true transcriptional repression with single-cell transcriptomic readout (excluding CRISPRn knockouts, bulk RNA-seq, and imaging/survival-only screens); (2) downloadable public expression matrix (\texttt{.h5ad}, \texttt{10x\_h5}, or \texttt{.mtx}) paired with verifiable cell-to-sgRNA labels (excluding \texttt{Drager 2022}~\cite{drager2022}, whose public notebook confirmed cell-level guide mappings were omitted); and (3) clear same-batch NTC cells. This yielded \textbf{11 qualified studies} and \textbf{16 verified contrast records} across \textbf{8 human cell contexts} (K562, LUHMES, RPE1, HepG2, EndoC-$\beta$H1, iPSC-Neuron, iPSC-Astrocyte, KOLF2.1J hiPSC; Table~\ref{tab:studies}), backed by \textbf{91+ field-level provenance items} (43 \texttt{data\_file}, 36 \texttt{source\_location}, 12 \texttt{author\_finding} in \texttt{evidence\_index.json}).
+
+\subsection{Dual-Skill Closed-Loop Agent and 9 Custom Tools}
+To prevent unverified files or hallucinated metadata from silently entering numerical computation, we split execution into two contracted Skills (Fig.~\ref{fig:arch_and_schema}, left; quantitative funnels in \textbf{Appendix Fig.~A2}):
+\begin{itemize}
+  \item \textbf{Skill 1 (\texttt{retrieve-link v1.1}):} Executes literature discovery, downloads PMC full-text XML under a 25~MB attachment cap while intercepting HTML anti-bot challenge pages, runs bounded Bohr/DeepSeek JSON eligibility triage with automatic fallback to Candidates \#2/\#3, fetches GEO files via multi-threaded SHA256-verified downloads, aligns cell barcodes (stripping \texttt{-1} suffixes and removing unassigned/multi-guide doublets: Lalli \texttt{GSM4219576} $4{,}683 \rightarrow 2{,}436$ single-guide cells), and writes \texttt{handoff.json}.
+  \item \textbf{Skill 2 (\texttt{validate-compare-export v1.1}):} Audits every incoming package via 7 hard assertions (non-empty, deduplicated barcodes, $\mathcal{P}\cap\mathcal{C}=\emptyset$, positive library depth, single batch). Missing provenance triggers a structured \textbf{Return Loop} back to Skill~1; unresolved scale ambiguity degrades the record to \texttt{linked\_only} (display-only, blocking statistical computation). Passing records undergo CP10K + $\ln(1+x)$ response calculation, 30x single-NTC sensitivity checks, bit-for-bit recomputation, and anti-leakage \texttt{.npz} packaging.
+\end{itemize}
+
+Table~\ref{tab:tools} details all \textbf{9 custom Python tools} developed by our team. External dependencies are strictly limited to public APIs (NCBI Entrez/PMC/GEO, OpenAlex, Bohr/DeepSeek gateway) and standard Python scientific packages (\texttt{anndata}, \texttt{scipy}, \texttt{numpy}, \texttt{pandas}, \texttt{uv}); every workflow contract, validator, audit logger (\texttt{events.jsonl} recording skill SHA256 hashes and exit codes), and the 5-view local web workbench (\textbf{Appendix Fig.~A5}) are custom-built.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Our 9 Custom Executable Python Tools and Fault-Handling.}
+  \label{tab:tools}
+  \begin{tabularx}{\columnwidth}{@{}>{\ttfamily}l Y@{}}
+    \toprule
+    \normalfont\textbf{Tool Script} & \textbf{Function \& Deterministic Fault / Dirty-Data Safeguard} \\
+    \midrule
+    discover\_papers.py & PubMed query $\rightarrow$ candidate JSON; 3x exponential-backoff retry. \\
+    research\_web\_search.py & OpenAlex/DOI scored search; auto-fallback to PubMed on timeout. \\
+    paper\_intake.py & PMC XML + supp.\ parser ($\le 25$~MB); blocks HTML anti-bot pages. \\
+    fetch\_classroom\_inputs.py & 10-thread resumable GEO fetcher; hard SHA256 hash verification. \\
+    classroom\_deepseek.py & Bounded LLM triage; strict JSON key schema + API key redaction. \\
+    read\_record.py & Unified \texttt{.h5ad/.mtx/h5} reader; 7 assertions (disjoint, depth $>0$). \\
+    classroom\_lalli.py & 3-stage Lalli pipeline: raw integer check, strip \texttt{-1}, single-guide filter. \\
+    classroom\_validate.py & CSV SHA256 check, $<10^{-12}$ recompute, 4-key \texttt{Input} whitelist \texttt{.npz}. \\
+    classroom\_harness.py & 5-view live web workbench \& \texttt{events.jsonl} audit server with run lock. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \scriptsize
+  \caption{Summary of the 11 Qualified Single-Cell CRISPRi Studies (16 Records) Extracted from 33 Screened Candidates.}
+  \label{tab:studies}
+  \begin{tabularx}{\textwidth}{@{}>{\ttfamily}l l l l Y@{}}
+    \toprule
+    \normalfont\textbf{Study ID} & \textbf{Cell Context} & \textbf{Target(s) Extracted} & \textbf{Matrix} & \textbf{Verification Outcome, Provenance Locator \& Engineering Recovery / Action} \\
+    \midrule
+    adamson2016~\cite{adamson2016} & K562 & \texttt{SPI1} & \texttt{.h5ad} & \textbf{Verified} (645 vs.\ 1,655 cells): traced Pfizer errata notebook to identify \texttt{62(mod)/63(mod)} as NTCs. \\
+    Tian2019~\cite{tian2019} & iPSC-Neuron & \texttt{MAT2A} & \texttt{.h5ad} & \textbf{Verified}: \texttt{PMC6813890} Methods + \texttt{GSE124703} matrix linked to \texttt{sgRNA\_mapping.txt.gz}. \\
+    Tian2021 & iPSC-Neuron & \texttt{CREBBP} & \texttt{.h5ad} & \textbf{Verified}: passed all 7 assertions in unified \texttt{read\_record.py} (same-batch neuronal CRISPRi). \\
+    lalli2020~\cite{lalli2020} & LUHMES & \texttt{ADNP, ARID1B, CHD8} (+11) & \texttt{.mtx}$\rightarrow$\texttt{.h5ad} & \textbf{Verified}: $4{,}683 \rightarrow 2{,}436$ single-guide (263 NTC); live 20s (3 genes) + offline full (14 genes); 7d/day 8 dual-logged. \\
+    jost2020~\cite{jost2020} & K562 & \texttt{GNB2L1, MTOR, DUT} & \texttt{.h5ad} & \textbf{Verified}: \texttt{PMC7065968} Fig.~6 + \texttt{GSM3842207} (\texttt{gemgroup=1}, 779 shared NTC); 30x single-NTC stress test. \\
+    replogle2020 & K562 & \texttt{FDPS} & \texttt{.h5ad} & \textbf{Verified}: direct CRISPRi guide-capture validation (327 perturbed vs.\ 759 control UMI depth verified). \\
+    Leng2022 & iPSC-Astrocyte & \texttt{REL} & \texttt{.h5ad} & \textbf{Verified}: public file omits sgRNA sequence IDs; explicitly flagged \texttt{target-level} granularity in Tier 2. \\
+    replogle2022~\cite{replogle2022} & RPE1 & \texttt{TARDBP} & \texttt{.h5ad} & \textbf{Degraded \texttt{linked\_only}}: filename claims \texttt{normalized} while matrix $X$ contains raw integers; blocked from stats. \\
+    nadig2025 & HepG2 & \texttt{TFAM} & \texttt{.h5ad} & \textbf{Verified}: multi-cell-type CRISPRi screen; HepG2 batch verified with disjoint same-batch NTCs. \\
+    nan2026 & EndoC-$\beta$H1 & \texttt{PAM} & \texttt{.h5ad} & \textbf{Verified}: human pancreatic $\beta$-cell CRISPRi contrast passed 7-assertion reader check. \\
+    Doctor2026 & KOLF2.1J hiPSC & \texttt{DNMT1} & \texttt{.h5ad} & \textbf{Verified}: primary Figshare URL returned HTTP 403; auto-recovered via HuggingFace mirror with SHA256 receipt. \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Two-Tier Schema, Preprocessing, and Anti-Leakage Lock}
+As illustrated in Fig.~\ref{fig:arch_and_schema} (right) and spot-checked in \textbf{Appendix Fig.~A3}, \texttt{response\_schema.json} separates two tiers while strictly isolating author prose from recomputed numbers:
+\begin{enumerate}
+  \item \textbf{Tier 1 (Study-Level Shared Context):} Stores organism, cell line, CRISPRi modality, GEO sample (\texttt{GSM4219576}), matrix scale provenance, and dual timepoint fields preserving source conflicts (e.g., Lalli PDF ``7 days'' vs.\ GEO ``day 8'') without silent overwriting.
+  \item \textbf{Tier 2 (Perturbation-Specific Contrast):} Stores \texttt{record\_id}, target gene, granularity flag (\texttt{sgRNA-level} vs.\ \texttt{target-level}), exact persisted \texttt{perturbed\_cells} ($|\mathcal{P}|=185$ for \texttt{ADNP}) and \texttt{control\_cells} ($|\mathcal{C}|=263$ NTC) barcode lists, and separates \texttt{authors\_reported\_findings} (qualitative paper claims, e.g., ``\texttt{ADNP} knockdown delays neuronal differentiation,'' Fig.~4--5) from our \texttt{observed\_response}.
+\end{enumerate}
+
+\textbf{Unified Response Metric:} Given raw non-negative integer counts $c_{i,g}$ for cell $i$ and gene $g \in \{1,\dots,G\}$ ($G=33{,}756$ in Lalli), cells with zero total depth $T_i = \sum_{g=1}^G c_{i,g} = 0$ are rejected; passing cells are normalized to Counts Per 10,000 (CP10K), log-transformed, and collapsed by group mean over disjoint perturbed ($\mathcal{P}$) and same-batch NTC ($\mathcal{C}$) sets:
+\begin{align}
+  \tilde{x}_{i,g} &= \ln\!\left(1 + \frac{10^{4}\, c_{i,g}}{T_i}\right), \\
+  \Delta_g &= \frac{1}{|\mathcal{P}|}\sum_{i\in\mathcal{P}}\tilde{x}_{i,g} - \frac{1}{|\mathcal{C}|}\sum_{j\in\mathcal{C}}\tilde{x}_{j,g}.
+\end{align}
+\textbf{Inputs, Targets, and Two-Layer Anti-Leakage Firewall:} Each ML example maps pre-experiment baseline $X_{\text{ctrl}} \in \mathbb{R}^{G}$ (mean $\tilde{x}$ over $\mathcal{C}$) and perturbation identity to target vector $Y \in \mathbb{R}^{G}$ (gene-wise $\Delta_g$). In \texttt{classroom\_validate.py}, we enforce a hard code-level whitelist:
+\begin{lstlisting}[language=Python]
+allowed = {"target_gene", "cell_line", "baseline_array", "row"}
+if not all(set(ex["Input"]) == allowed for ex in examples):
+    raise ValueError("Leakage blocked: unexpected Input keys!")
+\end{lstlisting}
+Injecting any post-experiment statistic (\texttt{perturbed\_mean}, \texttt{knockdown\_pct}, \texttt{delta\_mean}) raises an immediate \texttt{ValueError}. Furthermore, because all 14 Lalli perturbations share the same 263 NTC cells ($X[0]=\dots=X[13]$), every record carries \texttt{split\_group = GSE142078\_GSM4219576\_shared\_NTC} so cross-study splits never leak shared baselines across train and test partitions. For live 20-second classroom demos, the pipeline exports 3 genes $(3, 33{,}756)$; offline, the exact same pipeline exports all 14 genes $(14, 33{,}756)$.
+
+\subsection{Five QC Gates and Four Evaluation Benchmarks}
+Before any tensor is marked \texttt{verified}, it must pass \textbf{5 sequential Python QC gates} (\textbf{Appendix Fig.~A4}): \textbf{Gate~1} (matrix scale vs.\ filename provenance check), \textbf{Gate~2} (target self-knockdown wiring check), \textbf{Gate~3} (10-single-NTC $\times$ 30-rerun directional stress test), \textbf{Gate~4} (CSV SHA256 match + independent bit-for-bit gene recomputation $<10^{-12}$ + \texttt{.npz} reload check), and \textbf{Gate~5} (4-key \texttt{Input} whitelist + \texttt{split\_group}). We evaluate the system across four quantitative experiments:
+\begin{enumerate}
+  \item \textbf{7-Case Gate Safety Ablation:} Compares a \textit{Reader-Only Baseline} (checking only \texttt{.h5ad} readability) against our \textit{Full Gate} across 3 valid Jost contrasts, 1 real scale conflict (\texttt{Replogle 2022}), and 3 injected faults (deleted provenance, altered control count, swapped file receipt).
+  \item \textbf{3-Arm Anonymous Blind Retest:} Evaluates \texttt{K19} (No-Skill LLM baseline), \texttt{K57} (Dual-Skill v1.0), and \texttt{K86} (Dual-Skill v1.1 with strict direct-locator rules) under blind IDs across 5 test cases (35 factual fields, 5 admission decisions, and 30 field-level citations).
+  \item \textbf{Jost 2020 Biological \& 30-Rerun NTC Sensitivity:} Recomputes self-knockdown on \texttt{GNB2L1}, \texttt{MTOR}, and \texttt{DUT} against 779 pooled NTCs, then splits controls into 10 individual NTC sgRNAs ($3 \times 10 = 30$ reruns) to measure directional stability and Pearson $r$.
+  \item \textbf{Downstream Intra-Study LOOCV Modeling:} Loads \texttt{lalli-model-arrays.npz} ($14 \times 33{,}756$) directly via \texttt{demo\_downstream\_model.py} to rank $L_2$ transcriptional drivers, map co-varying gene modules across 6,949 highly variable genes (HVGs, $\sigma > 0.02$), and benchmark a Leave-One-Perturbation-Out Mean Prototype against a Zero-Delta baseline ($\hat{\Delta}=0$).
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig9_downstream_modeling_demo_en.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig3_biological_reproducibility_en.png}
+  \end{minipage}
+  \caption{\textbf{Left (Exp.~1 — Downstream Modeling on Full $14 \times 33{,}756$ Lalli \texttt{.npz}):} (a) Perturbation $L_2$ response ranking (\texttt{SETD5} top driver, 3,104 DEGs), (b) $14 \times 14$ HVG co-variation heatmap recovering the \texttt{ADNP}--\texttt{CHD8}--\texttt{PTEN} neurodevelopmental module ($r$ up to 0.44), and (c) intra-study LOOCV reducing 6,949-HVG RMSE by \textbf{-14.0\%} ($0.0511 \rightarrow 0.0439$, mean $r=0.527$). \textbf{Right (Exp.~2 — Biological \& Control Sensitivity on Jost 2020):} (a) Target knockdown reproduction (-80.8\%, -77.6\%, -87.9\%), (b) 10 single-NTC genome-wide correlations ($r \in [0.796, 0.937]$), and (c) 30/30 (100\%) negative directional consistency.}
+  \label{fig:exp1_and_2}
+\end{figure*}
+
+\section{Results and Discussion}
+
+\subsection{Downstream LOOCV Modeling and Biological Stress Tests}
+Figure~\ref{fig:exp1_and_2} and Table~\ref{tab:main_results} present our primary quantitative findings. On the full 14-gene Lalli 2020 tensor ($14 \times 33{,}756$; Fig.~\ref{fig:exp1_and_2}, left), direct \texttt{np.load()} consumption without manual post-processing reveals a clear hierarchy of transcriptional impact: chromatin modifiers \texttt{SETD5} ($\|Y\|_2 = 6.06$, 3,104 genes with $|\Delta|>0.05$), \texttt{ASH1L} ($5.35$, 2,543 genes), and \texttt{POGZ} ($5.30$, 2,562 genes) drive broad remodeling, whereas \texttt{CHD8} ($3.52$, 1,299 genes) acts more locally. Pairwise correlation across 6,949 HVGs recovers known convergent neurodevelopmental modules (\texttt{ADNP}--\texttt{CHD8} $r=0.439$, \texttt{CHD8}--\texttt{PTEN} $r=0.428$, \texttt{ADNP}--\texttt{CHD2} $r=0.366$). In intra-study LOOCV, conditioning on the shared pre-experiment \texttt{Input} prototype lowers HVG RMSE from \textbf{0.0511 to 0.0439 (-14.03\%)} with mean Pearson \textbf{$r = 0.5265$} (and full 33,756-gene RMSE from 0.0244 to 0.0208).
+
+On Jost 2020 (Fig.~\ref{fig:exp1_and_2}, right), our unified CP10K metric reproduces sharp on-target repression for \texttt{GNB2L1} (\textbf{-80.8\%}, $n=173$), \texttt{MTOR} (\textbf{-77.6\%}, $n=122$), and \texttt{DUT} (\textbf{-87.9\%}, $n=116$) relative to 779 shared NTCs, proving error-free cross-file barcode alignment. Across 30 single-NTC reruns (10 individual NTC guides $\times$ 3 targets), \textbf{30/30 (100\%)} maintain negative target deltas with genome-wide Pearson $r \in [0.796, 0.937]$. Crucially, the spread on \texttt{DUT} ($r = 0.796$--$0.892$ across individual NTCs) empirically proves why persisting exact \texttt{control\_cells} barcode IDs in Tier~2 is indispensable for exact reproducibility. Meanwhile, Gate~4 verified all 3 live Lalli CSV SHA256 seals and recomputed $3 \times 33{,}756 = \mathbf{101{,}268}$ gene deltas with maximum deviation $< 10^{-12}$.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Summary of Quantitative Benchmarks and Ablations.}
+  \label{tab:main_results}
+  \begin{tabularx}{\columnwidth}{@{}>{\bfseries}l l Y@{}}
+    \toprule
+    Benchmark & Baseline $\rightarrow$ Ours & Sample Size / Uncertainty Spread \\
+    \midrule
+    Gate Safety & 42.9\% $\rightarrow$ \textbf{100.0\%} & $n=7$ cases (false-pass $4/4 \rightarrow 0/4$) \\
+    Blind Citations & 86.7\% $\rightarrow$ \textbf{100.0\%} & $n=30$ cites (+13.3\%; 35/35 facts) \\
+    Jost Knockdown & -77.6\% to \textbf{-87.9\%} & $n=3$ genes ($n_{\text{pert}}=116$--$173$, NTC $779$) \\
+    10-NTC Stress & \textbf{30/30} negative & $3 \times 10$ reruns ($r \in [0.796, 0.937]$) \\
+    Gate 4 Audit & \textbf{0 error} ($<10^{-12}$) & $101{,}268$ gene deltas; 3/3 SHA256 match \\
+    Lalli LOOCV & 0.0511 $\rightarrow$ \textbf{0.0439} & $n=14$ perts (-14.03\% RMSE, $\bar{r}=0.527$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Gate Safety Ablation, Blind Retest, and Failure Analysis}
+As shown in Fig.~\ref{fig:ablation}, the \textit{Reader-Only Baseline} admitted all 4 defective test cases (4/4 = 100\% false-pass rate; overall accuracy 3/7 = 42.9\%) because corrupted provenance, drifted control counts, and \texttt{Replogle 2022}'s integer-in-normalized-file mismatch remain syntactically readable as \texttt{.h5ad} matrices. Enabling Skill~2's admission gates blocked all 4 defective cases on their exact fault tags (\texttt{scale}, \texttt{located}, \texttt{group}, \texttt{fresh}) with zero false rejections (\textbf{7/7 = 100\%}).
+
+In the 3-arm anonymous blind retest (Fig.~\ref{fig:ablation}b), all three arms (\texttt{K19}, \texttt{K57}, \texttt{K86}) scored \textbf{35/35 (100\%)} on basic factual fields and \textbf{5/5 (100\%)} on admission verdicts. However, both \texttt{K19} (No-Skill) and \texttt{K57} (v1.0) contaminated 4/30 citation slots (cases P01, P04, P05; 26/30 = 86.7\%) by pasting background prose instead of direct file/table locators. Upgrading to \textbf{Dual-Skill v1.1 (\texttt{K86})} with explicit direct-locator constraints achieved \textbf{30/30 (100\%, +13.3\%)}. This reveals a central engineering insight: frontier LLMs rarely fail on surface text extraction; real scientific failures occur at the boundary between text claims and raw matrix files. Importantly, because all 14 Lalli rows share one \texttt{split\_group}, our LOOCV result establishes \emph{intra-study tensor usability} rather than cross-cell-line generalization.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\columnwidth]{figures_en/fig2_ablation_benchmarks_en.png}
+  \caption{\textbf{Exp.~3:} (a) 7-case admission gate ablation ($42.9\% \rightarrow 100\%$, $0/4$ false-pass) and (b) 3-arm blind retest (\texttt{K19}/\texttt{K57}/\texttt{K86}: $86.7\% \rightarrow 100\%$ strict citations).}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{Bonus Task: Multi-Task Input/Target Representation Design}
+Because downstream perturbation models serve distinct tasks—\emph{forward response prediction}, \emph{distributional shift modeling}, and \emph{inverse biological interpretation}—we project each verified two-tier record into four formal \code{Input}/\code{Target} representations and benchmark them on all 2,436 single-guide cells ($14 \times 33{,}756$) of Lalli 2020 (\texttt{benchmark\_\allowbreak multitask\_\allowbreak representations.py}; Table~\ref{tab:multitask}, \textbf{Appendix Fig.~A6}):
+\begin{itemize}
+  \item \textbf{Rep~A (\texttt{PB-Full}, $G=33{,}756$):} Retains all genes losslessly (LOOCV RMSE $-14.58\%$, $r=0.533$), but 94.2\% of entries are near-zero noise (only 5.81\% active $|\Delta|>0.05$; 7.21~MB) and cell-level heterogeneity is collapsed.
+  \item \textbf{Rep~B (\texttt{PB-NTC-HVG} vs.\ \texttt{PB-NTC-PCA}):} Selecting top-2,000 HVGs strictly on unperturbed NTC cells (zero leakage) boosts active signal \textbf{8$\times$} (46.52\%) and cuts memory \textbf{16.9$\times$} (0.43~MB) at near-identical LOOCV accuracy ($-13.60\%$, $r=0.521$). Strikingly, a 20-dim PCA fitted solely on unperturbed NTC cells collapses reconstruction to $r=0.186$ (LOOCV $-0.02\%$), showing that CRISPRi perturbations push cells \emph{orthogonal to the unperturbed NTC manifold}.
+  \item \textbf{Rep~C (\texttt{SC-Dist}, $2{,}436 \times 2{,}000$):} Preserves cell clouds ($Z_{\mathcal{P}}$ vs.\ $Z_{\mathcal{C}}$) for Energy Distance / OT models. Single-cell Energy Distance correlates only moderately with pseudobulk $L_2$ ($r=0.492$), exposing \textbf{7.4 hidden variance-shift genes} per perturbation ($|\Delta\mu|<0.03$, $|\Delta\sigma|>0.10$; 19 in \texttt{SETD5}, 13 in \texttt{RELN}) invisible to pseudobulk, at 43$\times$ higher memory (18.6~MB).
+  \item \textbf{Rep~D (\texttt{Text-DEG}, Inverse Interpretation):} Reverses I/O direction—ranked Top-$K$ DEGs in \code{Input} predict grounded \code{authors_reported_findings} as \code{Target}. vs.\ dense JSON ($\sim$236k tokens), $K=250$ cuts prompts \textbf{129$\times$} (1,830 tokens, module fidelity $r=0.883$; $K=500$: 65$\times$, $r=0.945$). A bidirectional firewall blocks post-exp stats in forward tasks and author conclusions in inverse tasks (\textbf{8/8 = 100\%} adversarial tests passed).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Empirical Trade-Offs Across 4 Multi-Task Representations (Lalli 2020).}
+  \label{tab:multitask}
+  \begin{tabularx}{\columnwidth}{@{}>{\bfseries}l l l Y@{}}
+    \toprule
+    Rep. & Target Task & Footprint & Measured Performance \& Key Trade-Off \\
+    \midrule
+    A: PB-Full & Dense Regr. & 7.21 MB & $-14.6\%$ RMSE ($r=0.53$); 94.2\% sparse noise \\
+    B1: NTC-HVG & Compact Regr. & 0.43 MB & $-13.6\%$ RMSE ($r=0.52$); 8$\times$ higher SNR \\
+    B3: NTC-PCA & Latent Regr. & 0.004 MB & $-0.02\%$ RMSE ($r=0.06$); misses off-manifold \\
+    C: SC-Dist & OT / Gen. & 18.6 MB & ED--$L_2$ $r=0.49$; 7.4 hidden var-shift genes \\
+    D: Text-DEG & LLM Interp. & 1.8k tok & 129$\times$ smaller ($K=250$, $r=0.88$); 8/8 firewall \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Conclusion and Limitations}
+We built and validated \texttt{bio-perturbknowledge}, showing that pairing bounded LLM literature triage with contracted Dual-Skill handoffs, field-level provenance, and 5 deterministic Python QC gates reliably converts fragmented single-cell CRISPRi papers into verifiable, leak-free ML datasets (100\% gate safety, 100\% blind strict citations, 0 recompute error across 101,268 gene deltas, and -14.0\% downstream LOOCV HVG RMSE). \textbf{Limitations \& Responsible Use:} (1) While literature discovery and triage run live on open topics, parsing arbitrary unseen GEO supplementary barcode tables still relies on template adapters rather than fully autonomous code synthesis; (2) silently training ML models on scale-mismatched matrices or leaked controls risks false biological conclusions, which our fail-closed \texttt{linked\_only} degradation and \texttt{split\_group} tags directly prevent. \textbf{Next Step:} Extend Skill~1 with a sandboxed schema-inference loop to auto-align unseen barcode tables and evaluate cross-study generalization across independent \texttt{split\_group} cohorts (e.g., iPSC vs.\ neuron \texttt{MAT2A} in Tian 2019).
+
+\section*{Contributions and Reproducibility}
+\textbf{Contributions:} \textbf{Shihong Yuan} architected the Dual-Skill v1.1 workflow, SKILL.md contracts, 5-view live workbench (\code{classroom_harness.py}), and Bohr/DeepSeek gateway (\code{classroom_deepseek.py}); \textbf{Chuanmiao Dong} led the $33 \rightarrow 11$ literature screening, 91+ field-level provenance indexing, Pfizer errata/mirror recovery, and Related Work analysis; \textbf{Zhixiong Hu} implemented \code{response_schema.json}, unified reader \code{read_record.py}, GEO barcode deduplication (\code{classroom_lalli.py}), and anti-leakage exporter (\code{classroom_validate.py}); \textbf{Beining Chen} built the downstream LOOCV pipeline (\code{demo_downstream_model.py}), Jost 30x NTC stress tests, 7-case gate ablation, and 3-arm blind retest.
+
+\textbf{Reproducibility:} Full source code, \code{requirements.txt} (Python 3.12 via \code{uv}), JSON schemas, SHA256 receipts, and pre-verified tensors are included in \code{bio-perturbknowledge} (see \code{README.md}). All CP10K, SHA256, and LOOCV steps are deterministic; plot jitter uses fixed seed \code{np.random.default_rng(7)}. Reproduce via:
+\begin{lstlisting}
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -X utf8 scripts/classroom_harness.py
+python scripts/demo_downstream_model.py
+python scripts/benchmark_multitask_representations.py
+\end{lstlisting}
+
+\section*{Use of AI Tools}
+Our pipeline calls the Bohr/DeepSeek API (\code{deepseek-v4.1-flash-1017}) strictly as a schema-bounded eligibility triage module in Skill~1; AI coding assistants were used for UI boilerplate, plotting, and LaTeX formatting. Every inclusion decision, locator, formula, and metric was independently verified via deterministic Python assertions (\code{read_record.py}, \code{classroom_validate.py}), SHA256 hashes, and manual checks against original PDFs and GEO archives.
+
+% ==============================================================================
+% REFERENCES & VISUAL APPENDIX (Strictly <= 2 Additional Pages Combined)
+% ==============================================================================
+\clearpage
+\onecolumn
+\footnotesize
+\begin{thebibliography}{9}
+  \setlength{\itemsep}{1.2pt}
+  \setlength{\parskip}{0pt}
+  \bibitem{lalli2020} M. A. Lalli, D. Avey, J. D. Dougherty, J. Milbrandt, and R. D. Mitra, ``High-throughput single-cell functional elucidation of neurodevelopmental disease-associated genes reveals convergent mechanisms altering neuronal differentiation,'' \textit{Genome Research}, vol. 30, no. 9, pp. 1317--1331, 2020. DOI: 10.1101/gr.262295.120.
+  \bibitem{jost2020} M. Jost et al., ``Titrating gene expression using libraries of systematically attenuated CRISPR guide RNAs,'' \textit{Nature Biotechnology}, vol. 38, no. 3, pp. 355--364, 2020. DOI: 10.1038/s41587-019-0387-5.
+  \bibitem{adamson2016} B. Adamson et al., ``A multiplexed single-cell CRISPR screening platform enables systematic dissection of the unfolded protein response,'' \textit{Cell}, vol. 167, no. 7, pp. 1867--1882, 2016. DOI: 10.1016/j.cell.2016.11.048.
+  \bibitem{tian2019} R. Tian et al., ``CRISPR interference-based platform for multimodal genetic screens in human iPSC-derived neurons,'' \textit{Neuron}, vol. 104, no. 2, pp. 239--255, 2019. DOI: 10.1016/j.neuron.2019.07.014.
+  \bibitem{replogle2022} J. M. Replogle et al., ``Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq,'' \textit{Cell}, vol. 185, no. 14, pp. 2559--2575, 2022. DOI: 10.1016/j.cell.2022.05.013.
+  \bibitem{scperturb2024} S. Peidli et al., ``scPerturb: harmonized single-cell perturbation data,'' \textit{Nature Methods}, vol. 21, pp. 531--540, 2024. DOI: 10.1038/s41592-023-02144-y.
+  \bibitem{drager2022} N. M. Dr\"ager et al., ``A CRISPRi/a platform in human iPSC-derived microglia uncovers regulators of disease states,'' \textit{Nature Neuroscience}, vol. 25, pp. 1149--1162, 2022. DOI: 10.1038/s41593-022-01131-4.
+\end{thebibliography}
+
+\vspace{-4pt}
+\appendix
+\section{Supplementary Visual Appendix: Pipeline Walkthroughs, Provenance \& Workbench}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig_slide2_target_pipeline_en.png}
+    \caption{Target 3-step pipeline walked through on Lalli 2020 (Topic Query $\rightarrow$ $33\rightarrow 11$ Screening $\rightarrow$ Cross-File Link $\rightarrow$ Clean JSON \& \texttt{.npz}).}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig_slide3_four_challenges_en.png}
+    \caption{Four core engineering challenges across schema design, paper eligibility, conflict-aware provenance, and fail-closed matrix verification.}
+  \end{minipage}
+\end{figure}
+
+\vspace{-6pt}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig_skill1_steps_viz_en.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures_en/fig_skill2_steps_viz_en.png}
+  \end{minipage}
+  \caption{Stage-by-stage quantitative execution inside \textbf{Skill 1} (left: $33\rightarrow 11$ funnel, 91 provenance locators, $4{,}683 \rightarrow 2{,}436$ single-guide deduplication) and \textbf{Skill 2} (right: 7-case admission gate check, Jost knockdown \& 30x NTC stress test, 101,268 zero-error recomputes, and 4-key whitelist firewall).}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.89\textwidth]{figures_en/fig9_spotcheck_provenance_wide_en.png}
+  \caption{Field-level provenance spot-check (\texttt{lalli2020\_Run2\_CTNND2}) tracing 4 raw sources into Tier~1/Tier~2 records and the ML \texttt{Input}/\texttt{Target} contract.}
+\end{figure}
+
+\vspace{-6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.89\textwidth]{figures_en/fig6_five_gates_modern_en.png}
+  \caption{Concrete walkthrough of all 5 automated QC gates (\texttt{Replogle 2022} scale trap, \texttt{Jost 2020} knockdown, 10 single NTCs, \texttt{Lalli} SHA256/recompute, 4-key lock).}
+\end{figure}
+
+\vspace{-6pt}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures_en/fig_multitask_representations_en.png}
+  \caption{Multi-task \texttt{Input}/\texttt{Target} representation benchmark on Lalli 2020 (2,436 cells $\times$ 33,756 genes): (a) forward LOOCV across \texttt{PB-Full}, leak-free \texttt{NTC-HVG}, and \texttt{NTC-PCA} (off-manifold failure); (b) single-cell Energy Distance vs.\ pseudobulk $L_2$ ($r=0.49$) \& hidden variance-shift genes; (c) inverse \texttt{Text-DEG} fidelity vs.\ token budget \& 8/8 bidirectional firewall.}
+\end{figure}
+
+\end{document}

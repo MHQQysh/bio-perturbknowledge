@@ -1,0 +1,137 @@
+{
+  "run_dir": "E:\\大四上\\ECE449\\Project\\bio-perturbknowledge\\reports\\workflow_runs\\classroom-live\\20261207-151300-full14",
+  "n_perturbations": 14,
+  "n_genes": 33756,
+  "n_variable_genes_std_gt_0_02": 6949,
+  "unique_split_groups": [
+    "GSE142078_GSM4219576_shared_NTC"
+  ],
+  "per_gene": [
+    {
+      "target_gene": "ADNP",
+      "l2_norm": 4.0539,
+      "deg_gt_0_05": 1621,
+      "loocv_proto_pearson_r": 0.5735,
+      "loocv_zero_rmse_var": 0.0461,
+      "loocv_proto_rmse_var": 0.038
+    },
+    {
+      "target_gene": "ARID1B",
+      "l2_norm": 4.3436,
+      "deg_gt_0_05": 1927,
+      "loocv_proto_pearson_r": 0.4951,
+      "loocv_zero_rmse_var": 0.0495,
+      "loocv_proto_rmse_var": 0.0437
+    },
+    {
+      "target_gene": "ASH1L",
+      "l2_norm": 5.3456,
+      "deg_gt_0_05": 2543,
+      "loocv_proto_pearson_r": 0.4407,
+      "loocv_zero_rmse_var": 0.0614,
+      "loocv_proto_rmse_var": 0.0557
+    },
+    {
+      "target_gene": "CHD2",
+      "l2_norm": 4.6163,
+      "deg_gt_0_05": 2075,
+      "loocv_proto_pearson_r": 0.4923,
+      "loocv_zero_rmse_var": 0.0528,
+      "loocv_proto_rmse_var": 0.0462
+    },
+    {
+      "target_gene": "CHD8",
+      "l2_norm": 3.5214,
+      "deg_gt_0_05": 1299,
+      "loocv_proto_pearson_r": 0.654,
+      "loocv_zero_rmse_var": 0.04,
+      "loocv_proto_rmse_var": 0.0306
+    },
+    {
+      "target_gene": "CTNND2",
+      "l2_norm": 4.4237,
+      "deg_gt_0_05": 1938,
+      "loocv_proto_pearson_r": 0.5244,
+      "loocv_zero_rmse_var": 0.0504,
+      "loocv_proto_rmse_var": 0.0431
+    },
+    {
+      "target_gene": "DYRK1A",
+      "l2_norm": 3.7374,
+      "deg_gt_0_05": 1416,
+      "loocv_proto_pearson_r": 0.6059,
+      "loocv_zero_rmse_var": 0.0425,
+      "loocv_proto_rmse_var": 0.0342
+    },
+    {
+      "target_gene": "HDAC5",
+      "l2_norm": 3.774,
+      "deg_gt_0_05": 1471,
+      "loocv_proto_pearson_r": 0.5919,
+      "loocv_zero_rmse_var": 0.0428,
+      "loocv_proto_rmse_var": 0.035
+    },
+    {
+      "target_gene": "MECP2",
+      "l2_norm": 4.1853,
+      "deg_gt_0_05": 1769,
+      "loocv_proto_pearson_r": 0.5604,
+      "loocv_zero_rmse_var": 0.0476,
+      "loocv_proto_rmse_var": 0.0396
+    },
+    {
+      "target_gene": "MYT1L",
+      "l2_norm": 3.8802,
+      "deg_gt_0_05": 1545,
+      "loocv_proto_pearson_r": 0.6077,
+      "loocv_zero_rmse_var": 0.0441,
+      "loocv_proto_rmse_var": 0.0353
+    },
+    {
+      "target_gene": "POGZ",
+      "l2_norm": 5.3025,
+      "deg_gt_0_05": 2562,
+      "loocv_proto_pearson_r": 0.4218,
+      "loocv_zero_rmse_var": 0.0607,
+      "loocv_proto_rmse_var": 0.0553
+    },
+    {
+      "target_gene": "PTEN",
+      "l2_norm": 4.713,
+      "deg_gt_0_05": 1980,
+      "loocv_proto_pearson_r": 0.5285,
+      "loocv_zero_rmse_var": 0.0543,
+      "loocv_proto_rmse_var": 0.0468
+    },
+    {
+      "target_gene": "RELN",
+      "l2_norm": 4.6984,
+      "deg_gt_0_05": 2217,
+      "loocv_proto_pearson_r": 0.4988,
+      "loocv_zero_rmse_var": 0.0536,
+      "loocv_proto_rmse_var": 0.0466
+    },
+    {
+      "target_gene": "SETD5",
+      "l2_norm": 6.0559,
+      "deg_gt_0_05": 3104,
+      "loocv_proto_pearson_r": 0.3762,
+      "loocv_zero_rmse_var": 0.0696,
+      "loocv_proto_rmse_var": 0.0647
+    }
+  ],
+  "summary": {
+    "mean_zero_rmse_var": 0.0511,
+    "mean_proto_rmse_var": 0.0439,
+    "rmse_reduction_pct_var": 14.03,
+    "mean_proto_pearson_r_var": 0.5265,
+    "mean_zero_rmse_full": 0.0244,
+    "mean_proto_rmse_full": 0.0208
+  },
+  "notable_correlations": {
+    "ADNP_CHD8": 0.4393,
+    "CHD8_PTEN": 0.4277,
+    "ADNP_CHD2": 0.3659,
+    "ADNP_ARID1B": 0.3476
+  }
+}

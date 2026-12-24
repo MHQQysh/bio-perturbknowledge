@@ -1,0 +1,277 @@
+{
+  "dataset": "Lalli 2020 GSM4219576 (full 14 perturbations + 263 NTC = 2,436 single-guide cells x 33,756 genes)",
+  "forward_prediction_reps": [
+    {
+      "representation": "Rep A: PB-Full (33,756)",
+      "dim": 33756,
+      "zero_rmse": 0.0244,
+      "loocv_rmse": 0.0208,
+      "rmse_reduction_pct": 14.58,
+      "mean_pearson_r": 0.5326,
+      "active_signal_pct": 5.81,
+      "array_mem_mb": 7.211
+    },
+    {
+      "representation": "Rep B1: PB-NTC-HVG (2,000)",
+      "dim": 2000,
+      "zero_rmse": 0.0714,
+      "loocv_rmse": 0.0617,
+      "rmse_reduction_pct": 13.6,
+      "mean_pearson_r": 0.5206,
+      "active_signal_pct": 46.52,
+      "array_mem_mb": 0.427
+    },
+    {
+      "representation": "Rep B2: PB-NTC-HVG (500)",
+      "dim": 500,
+      "zero_rmse": 0.0844,
+      "loocv_rmse": 0.0742,
+      "rmse_reduction_pct": 12.09,
+      "mean_pearson_r": 0.5,
+      "active_signal_pct": 54.01,
+      "array_mem_mb": 0.107
+    },
+    {
+      "representation": "Rep B3: PB-NTC-PCA (k=20)",
+      "dim": 2000,
+      "zero_rmse": 0.0714,
+      "loocv_rmse": 0.0714,
+      "rmse_reduction_pct": 0.02,
+      "mean_pearson_r": 0.0602,
+      "active_signal_pct": 46.52,
+      "array_mem_mb": 0.427,
+      "pca_recon_r": 0.1863,
+      "latent_mem_mb": 0.0043
+    }
+  ],
+  "single_cell_dist_rep": {
+    "total_cells": 2436,
+    "hvg2000_float32_mem_mb": 18.59,
+    "ed_vs_pb_l2_pearson_r": 0.4915,
+    "mean_hidden_var_shift_genes": 7.4,
+    "per_perturbation": [
+      {
+        "target_gene": "ADNP",
+        "n_perturbed": 185,
+        "pb_l2_hvg2k": 2.9213,
+        "energy_distance": 0.9326,
+        "hidden_var_shift_genes": 5,
+        "max_std_shift": 0.2885
+      },
+      {
+        "target_gene": "ARID1B",
+        "n_perturbed": 130,
+        "pb_l2_hvg2k": 3.0721,
+        "energy_distance": 0.7922,
+        "hidden_var_shift_genes": 8,
+        "max_std_shift": 0.2289
+      },
+      {
+        "target_gene": "ASH1L",
+        "n_perturbed": 87,
+        "pb_l2_hvg2k": 3.9756,
+        "energy_distance": 0.9277,
+        "hidden_var_shift_genes": 9,
+        "max_std_shift": 0.2431
+      },
+      {
+        "target_gene": "CHD2",
+        "n_perturbed": 124,
+        "pb_l2_hvg2k": 3.3312,
+        "energy_distance": 0.8908,
+        "hidden_var_shift_genes": 10,
+        "max_std_shift": 0.197
+      },
+      {
+        "target_gene": "CHD8",
+        "n_perturbed": 279,
+        "pb_l2_hvg2k": 2.4779,
+        "energy_distance": 0.8285,
+        "hidden_var_shift_genes": 3,
+        "max_std_shift": 0.1473
+      },
+      {
+        "target_gene": "CTNND2",
+        "n_perturbed": 140,
+        "pb_l2_hvg2k": 3.1576,
+        "energy_distance": 0.8355,
+        "hidden_var_shift_genes": 5,
+        "max_std_shift": 0.2248
+      },
+      {
+        "target_gene": "DYRK1A",
+        "n_perturbed": 230,
+        "pb_l2_hvg2k": 2.7239,
+        "energy_distance": 0.934,
+        "hidden_var_shift_genes": 4,
+        "max_std_shift": 0.2332
+      },
+      {
+        "target_gene": "HDAC5",
+        "n_perturbed": 203,
+        "pb_l2_hvg2k": 2.6484,
+        "energy_distance": 0.9262,
+        "hidden_var_shift_genes": 3,
+        "max_std_shift": 0.1689
+      },
+      {
+        "target_gene": "MECP2",
+        "n_perturbed": 153,
+        "pb_l2_hvg2k": 2.9228,
+        "energy_distance": 0.9049,
+        "hidden_var_shift_genes": 9,
+        "max_std_shift": 0.2153
+      },
+      {
+        "target_gene": "MYT1L",
+        "n_perturbed": 209,
+        "pb_l2_hvg2k": 2.7683,
+        "energy_distance": 0.8929,
+        "hidden_var_shift_genes": 5,
+        "max_std_shift": 0.2125
+      },
+      {
+        "target_gene": "POGZ",
+        "n_perturbed": 75,
+        "pb_l2_hvg2k": 3.7949,
+        "energy_distance": 0.9768,
+        "hidden_var_shift_genes": 6,
+        "max_std_shift": 0.254
+      },
+      {
+        "target_gene": "PTEN",
+        "n_perturbed": 189,
+        "pb_l2_hvg2k": 3.2959,
+        "energy_distance": 0.8374,
+        "hidden_var_shift_genes": 4,
+        "max_std_shift": 0.2458
+      },
+      {
+        "target_gene": "RELN",
+        "n_perturbed": 117,
+        "pb_l2_hvg2k": 3.3211,
+        "energy_distance": 0.934,
+        "hidden_var_shift_genes": 13,
+        "max_std_shift": 0.1925
+      },
+      {
+        "target_gene": "SETD5",
+        "n_perturbed": 52,
+        "pb_l2_hvg2k": 4.2942,
+        "energy_distance": 0.9937,
+        "hidden_var_shift_genes": 19,
+        "max_std_shift": 0.2632
+      }
+    ]
+  },
+  "text_deg_rep": {
+    "full_dense_est_tokens": 236292,
+    "k_sweep": [
+      {
+        "K": 10,
+        "payload_chars": 374,
+        "est_tokens": 98,
+        "compression_vs_full_x": 2411.1,
+        "module_fidelity_r": 0.2187
+      },
+      {
+        "K": 20,
+        "payload_chars": 646,
+        "est_tokens": 170,
+        "compression_vs_full_x": 1390.0,
+        "module_fidelity_r": 0.3599
+      },
+      {
+        "K": 50,
+        "payload_chars": 1469,
+        "est_tokens": 387,
+        "compression_vs_full_x": 610.6,
+        "module_fidelity_r": 0.4511
+      },
+      {
+        "K": 100,
+        "payload_chars": 2838,
+        "est_tokens": 747,
+        "compression_vs_full_x": 316.3,
+        "module_fidelity_r": 0.5975
+      },
+      {
+        "K": 250,
+        "payload_chars": 6954,
+        "est_tokens": 1830,
+        "compression_vs_full_x": 129.1,
+        "module_fidelity_r": 0.8834
+      },
+      {
+        "K": 500,
+        "payload_chars": 13817,
+        "est_tokens": 3636,
+        "compression_vs_full_x": 65.0,
+        "module_fidelity_r": 0.9454
+      }
+    ]
+  },
+  "bidirectional_leakage_audit": {
+    "passed": 8,
+    "total": 8,
+    "accuracy_pct": 100.0,
+    "cases": [
+      {
+        "case": "fwd_valid_base",
+        "task": "forward_prediction",
+        "expected_pass": true,
+        "actual_pass": true,
+        "ok": true
+      },
+      {
+        "case": "fwd_valid_ntc_emb",
+        "task": "forward_prediction",
+        "expected_pass": true,
+        "actual_pass": true,
+        "ok": true
+      },
+      {
+        "case": "fwd_attack_knockdown",
+        "task": "forward_prediction",
+        "expected_pass": false,
+        "actual_pass": false,
+        "ok": true
+      },
+      {
+        "case": "fwd_attack_pert_mean",
+        "task": "forward_prediction",
+        "expected_pass": false,
+        "actual_pass": false,
+        "ok": true
+      },
+      {
+        "case": "inv_valid_deg",
+        "task": "inverse_interpretation",
+        "expected_pass": true,
+        "actual_pass": true,
+        "ok": true
+      },
+      {
+        "case": "inv_valid_with_prov",
+        "task": "inverse_interpretation",
+        "expected_pass": true,
+        "actual_pass": true,
+        "ok": true
+      },
+      {
+        "case": "inv_attack_author_finding",
+        "task": "inverse_interpretation",
+        "expected_pass": false,
+        "actual_pass": false,
+        "ok": true
+      },
+      {
+        "case": "inv_attack_conclusion",
+        "task": "inverse_interpretation",
+        "expected_pass": false,
+        "actual_pass": false,
+        "ok": true
+      }
+    ]
+  }
+}

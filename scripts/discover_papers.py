@@ -21,7 +21,7 @@ def request(endpoint, params):
             time.sleep(2 ** attempt)
 
 
-def discover(query, limit, step=None):
+def discover(query, limit, step=None, sort=None):
     def lookup(endpoint, params, summarize):
         if step is None:
             return request(endpoint, params)
@@ -30,8 +30,11 @@ def discover(query, limit, step=None):
             result.update(url=url, **summarize(payload))
             return payload, url
 
+    esearch_params = {'db': 'pubmed', 'term': query, 'retmax': limit, 'retmode': 'json'}
+    if sort:
+        esearch_params['sort'] = sort
     raw, search_url = lookup(
-        'esearch.fcgi', {'db': 'pubmed', 'term': query, 'retmax': limit, 'retmode': 'json'},
+        'esearch.fcgi', esearch_params,
         lambda data: {'hits': int(json.loads(data)['esearchresult']['count']),
                       'ids': json.loads(data)['esearchresult']['idlist']},
     )

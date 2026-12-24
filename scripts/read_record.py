@@ -40,7 +40,7 @@ def load_matrix(descriptor):
     path = descriptor["path"]
     kind = descriptor["format"]
     if kind == "h5ad":
-        return ad.read_h5ad(path, backed="r")
+        return ad.read_h5ad(path)
     if kind == "10x_h5":
         with h5py.File(path, "r") as handle:
             matrix = handle["matrix"]

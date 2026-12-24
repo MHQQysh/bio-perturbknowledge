@@ -1,0 +1,612 @@
+﻿<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bio-PerturbKnowledge · ECE449 Benchmark 1 Research Workbench</title>
+  <link rel="stylesheet" href="presentation/workbench.css?v=20261208_en1">
+  <script src="scripts/workbench-charts.js?v=20261208_en1" defer></script>
+  <script src="scripts/classroom-live.js?v=20261224_fix404" defer></script>
+  <script src="scripts/workbench-en.js?v=20261208_en4" defer></script>
+</head>
+<body>
+  <div class="wb-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="wb-rail">
+      <div class="wb-brand">
+        <div class="wb-brand-badge"><span class="pulse-dot"></span>BENCHMARK 1</div>
+        <h1>Bio-Perturb<br>Knowledge</h1>
+        <p>ECE449 · Single-Cell CRISPRi Dual-Skill Workbench</p>
+      </div>
+
+      <nav class="wb-nav" role="tablist" aria-label="Workbench Views">
+        <button class="wb-nav-btn active" data-tab="studio" role="tab" aria-selected="true" type="button">
+          <span class="wb-nav-idx">01</span>
+          <span>Live Dual-Skill Studio</span>
+          <span class="wb-nav-pill">LIVE</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="atlas" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">02</span>
+          <span>Knowledge Atlas & Audit</span>
+          <span class="wb-nav-pill" id="nav-atlas-count">16</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="experiments" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">03</span>
+          <span>Experiments & Ablation</span>
+          <span class="wb-nav-pill">3 LABS</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="architecture" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">04</span>
+          <span>Dual-Skill & Leakage Guard</span>
+          <span class="wb-nav-pill">v1.1</span>
+        </button>
+        <button class="wb-nav-btn" data-tab="benchmark" role="tab" aria-selected="false" type="button">
+          <span class="wb-nav-idx">05</span>
+          <span>Benchmark 1 & Defense Kit</span>
+          <span class="wb-nav-pill">KIT</span>
+        </button>
+      </nav>
+
+      <div class="wb-rail-meta">
+        <div class="wb-rail-stat"><span>Service Status</span><strong id="rail-service-state">Checking…</strong></div>
+        <div class="wb-rail-stat"><span>Evidence Locators</span><strong>91+</strong></div>
+        <div class="wb-rail-stat"><span>Blind Strict Citations</span><strong>30 / 30</strong></div>
+        <div class="wb-theme-row">
+          <button class="wb-rail-btn" id="theme-toggle" type="button">🌙 Dark Mode</button>
+          <a class="wb-rail-btn" href="/ECE449-project-progress.html" data-no-translate="1">🌐 中文版</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="wb-main">
+      <div class="wb-wrap">
+        <!-- Global Executive Hero -->
+        <header class="wb-hero">
+          <div>
+            <div class="wb-hero-kicker">ECE449 PROJECT 1 · VERIFIABLE SINGLE-CELL PERTURBATION AGENT</div>
+            <h2>From Public CRISPRi Papers to Reproducible, Leakage-Free Model Data</h2>
+            <p>
+              An end-to-end research Agent powered by <code>retrieve-link v1.1</code> and <code>validate-compare-export v1.1</code>:
+              automatically discovers papers and GEO samples, links real single-cell barcodes to expression matrices, enforces strict admission gates with return-to-retrieve loops, and computes local CP10K + log1p responses with SHA-256 verification.
+            </p>
+            <div class="wb-hero-actions">
+              <button class="wb-btn primary" id="hero-start-btn" type="button">▶ Launch Live End-to-End Run</button>
+              <button class="wb-btn" id="hero-random-audit" type="button">🎲 Random Spot-Check Record</button>
+              <button class="wb-btn ghost" data-jump="experiments" type="button">📊 Open Ablation & Control Labs</button>
+            </div>
+          </div>
+          <div class="wb-kpi-grid" aria-label="Key Metrics">
+            <div class="wb-kpi"><strong id="kpi-screened">33 → 11</strong><span>Screened / Extracted Studies</span></div>
+            <div class="wb-kpi"><strong id="kpi-records">13 + 3</strong><span>Archived + Live Lalli Verified</span></div>
+            <div class="wb-kpi"><strong>4 → 0</strong><span>Gate Ablation: False Admissions</span></div>
+            <div class="wb-kpi"><strong>30 / 30</strong><span>Dual-Skill v1.1 Strict Citations</span></div>
+          </div>
+        </header>
+
+        <!-- VIEW 01: LIVE DUAL-SKILL STUDIO -->
+        <section class="wb-view active" id="view-studio" data-view="studio">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">01 / LIVE AGENT STUDIO</div>
+              <h2>Live Dual-Skill Agent Studio</h2>
+              <p class="lead wb-lead">Streams real PubMed discovery, GEO sample verification, PMC full-text intake, optional LLM eligibility review, and local single-cell matrix recomputation. Click any node or trace row to inspect raw calls and receipts.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="wb-tag info" id="live-run-id">Idle</span>
+              <span class="wb-tag live" id="live-run-provider">Awaiting Mode</span>
+              <span class="live-status-pill" id="live-status" data-state="idle">Connecting…</span>
+            </div>
+          </div>
+
+          <!-- Always-Visible Dual-Skill Pipeline DAG -->
+          <div class="wb-card" style="margin-bottom:16px;padding:14px 18px 10px">
+            <div class="wb-card-head" style="margin-bottom:8px">
+              <div>
+                <h3 style="margin:0">Live Dual-Skill Pipeline Topology (DAG)</h3>
+                <p class="canvas-subtitle" style="margin:3px 0 0">Persistent overview of Skill 1 (Retrieve & Link) → Skill 2 (7-Check Gate, Response Recomputation & Leakage-Free Export) with Return Loop; click any node to inspect raw receipts.</p>
+              </div>
+            </div>
+            <div class="dag-wrap" id="pipeline-dag"></div>
+          </div>
+
+          <!-- Interactive Knowledge Canvas Board (Mind-Map) -->
+          <div class="wb-card canvas-card-shell" style="margin-bottom:16px">
+            <div class="wb-card-head canvas-head">
+              <div>
+                <h3>Paper Discovery & Perturbation Knowledge Canvas</h3>
+                <p class="canvas-subtitle">Visualizes topic-based PubMed discovery (4 candidates → 2 selected: Lalli 2020 live run + Tian 2019 archived verification) → PMC full-text & GEO linking → Skill 2 verification & model-ready export. Drag to pan, scroll to zoom, click any card to trace provenance.</p>
+              </div>
+              <div class="canvas-controls">
+                <div class="seg-group" id="canvas-mode-tabs">
+                  <button class="seg-btn active" data-canvas-mode="run" type="button">🧬 Live Run Mind-Map</button>
+                  <button class="seg-btn" data-canvas-mode="search" type="button">🔍 Web Search Mind-Map</button>
+                </div>
+                <div class="canvas-zoom-bar" id="canvas-zoom-bar">
+                  <button class="wb-btn sm ghost" id="canvas-zoom-out" type="button" title="Zoom Out">−</button>
+                  <span class="canvas-zoom-label" id="canvas-zoom-label">100%</span>
+                  <button class="wb-btn sm ghost" id="canvas-zoom-in" type="button" title="Zoom In">+</button>
+                  <button class="wb-btn sm ghost" id="canvas-zoom-fit" type="button" title="Fit to View">⌖ Fit</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-split-layout">
+              <div class="canvas-stage" id="knowledge-canvas-stage" aria-label="Interactive Paper and Perturbation Knowledge Canvas">
+                <div class="canvas-viewport" id="knowledge-canvas-viewport">
+                  <svg class="canvas-edges" id="knowledge-canvas-edges"></svg>
+                  <div class="canvas-nodes" id="knowledge-canvas-nodes"></div>
+                </div>
+                <div class="canvas-hint">🖱️ Drag blank space to pan · Scroll to zoom · Click any card for full abstract & raw receipts</div>
+              </div>
+              <aside class="canvas-trace-rail" aria-label="Live Execution Trace">
+                <div class="canvas-trace-rail-head">
+                  <span>EXECUTION TRACE · LIVE STREAM</span>
+                  <span id="live-tally" class="trace-rail-tally">Idle</span>
+                </div>
+                <ol class="live-trace" id="live-trace" aria-label="Execution Trace">
+                  <li class="live-empty">Click "Launch End-to-End Run" below to stream live PubMed discovery, PMC intake, GEO verification, and Dual-Skill execution events here.</li>
+                </ol>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Controls & Mode -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="topic-bar">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;width:100%">
+                <label class="live-field" style="flex:1;min-width:260px">
+                  Research Topic / PubMed Query (switch to any topic for live paper discovery & aggregation)
+                  <input class="wb-input" id="live-topic-query" type="text" value="(neuronal differentiation OR human neurons) AND single-cell AND CRISPRi" maxlength="300" style="width:100%">
+                </label>
+                <label class="live-field">
+                  Year From
+                  <select class="wb-select" id="live-year-from" style="width:96px">
+                    <option value="">Any</option>
+                    <option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>
+                  </select>
+                </label>
+                <label class="live-field">
+                  Year To
+                  <select class="wb-select" id="live-year-to" style="width:96px">
+                    <option value="">Any</option>
+                    <option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option>
+                  </select>
+                </label>
+              </div>
+              <div class="topic-presets">
+                <button class="wb-btn sm ghost topic-preset-btn active" type="button" data-topic="(neuronal differentiation OR human neurons) AND single-cell AND CRISPRi">🧬 Default: Neuronal Diff. (Lalli Full Run)</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(K562[Title/Abstract] OR leukemia[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;Perturb-seq&quot;[Title/Abstract]) AND single-cell">🩸 K562 Leukemia CRISPRi</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(&quot;T cell&quot;[Title/Abstract] OR &quot;T cells&quot;[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;Perturb-seq&quot;[Title/Abstract]) AND single-cell">🛡️ Immune T-Cell CRISPRi</button>
+                <button class="wb-btn sm ghost topic-preset-btn" type="button" data-topic="(microglia[Title/Abstract] OR astrocyte[Title/Abstract]) AND (CRISPRi[Title/Abstract] OR &quot;CROP-seq&quot;[Title/Abstract]) AND single-cell">🧠 Glia / Neurodegeneration</button>
+              </div>
+            </div>
+            <div class="live-toolbar">
+              <div class="live-controls-row" id="live-settings">
+                <label class="live-field">
+                  Execution Mode
+                  <select class="wb-select" id="live-provider">
+                    <option value="bohr">Bohr API · DeepSeek V4.1 (Local .env.local)</option>
+                    <option value="local">Fixed Classroom Pipeline (No Key · Full Local Compute)</option>
+                    <option value="deepseek">DeepSeek Official API</option>
+                  </select>
+                </label>
+                <div id="live-bohr-fields" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                  <label class="live-field">
+                    Bohr Model
+                    <input class="wb-input" id="live-bohr-model" type="text" value="deepseek-v4.1-flash-1017" maxlength="100" style="width:195px">
+                  </label>
+                  <label class="live-field">
+                    Temporary Key (optional if .env.local configured; never committed)
+                    <input class="wb-input" id="live-bohr-key" type="password" placeholder="Leave blank when .env.local is loaded" autocomplete="off" spellcheck="false" maxlength="512" style="width:240px">
+                  </label>
+                  <span class="wb-tag info" id="bohr-env-badge">Checking .env.local…</span>
+                </div>
+                <div id="live-provider-fields" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" hidden>
+                  <label class="live-field">
+                    Model
+                    <select class="wb-select" id="live-model">
+                      <option value="deepseek-flash">deepseek-flash</option>
+                      <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+                      <option value="deepseek-chat">deepseek-chat</option>
+                      <option value="deepseek-reasoner">deepseek-reasoner</option>
+                    </select>
+                  </label>
+                  <label class="live-field">
+                    DeepSeek API Key (auto-saved locally, or leave blank to use .env.local)
+                    <input class="wb-input" id="live-api-key" type="password" placeholder="Using local .env.local; leave blank or enter new key" autocomplete="off" spellcheck="false" maxlength="512" style="width:260px">
+                  </label>
+                  <span class="wb-tag ok" id="ds-env-badge">✓ Linked to local .env.local (leave blank to run)</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="wb-btn primary" id="live-start" type="button" disabled>▶ Launch End-to-End Run</button>
+                <a class="wb-btn primary" id="live-open" hidden href="http://127.0.0.1:8895/ECE449-project-progress-en.html#studio">Open Local Live Studio ↗</a>
+              </div>
+            </div>
+
+            <p class="live-notice" id="live-notice" hidden></p>
+          </div>
+
+          <!-- Live Run Result & Real Differential Expression Chart -->
+          <div class="wb-card" id="live-result" hidden style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>Live Run Deliverables & Differential Expression Profile</h3>
+                <p id="live-result-text" style="margin:4px 0 0;font-size:13px;color:var(--muted)"></p>
+              </div>
+              <div id="live-result-records" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+            </div>
+
+            <div id="live-response-viz-wrap" style="margin:14px 0;padding:14px;border-radius:12px;background:var(--bg-elev);border:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+                <div>
+                  <strong style="color:var(--ink);font-size:14px">Recomputed Top Differentially Expressed Genes (Δ mean log1p CP10K)</strong>
+                  <span id="live-viz-meta" style="display:block;font-size:12px;color:var(--muted)">Directly reading the 33,756-gene response CSV generated in this run</span>
+                </div>
+                <div class="seg-group" id="live-viz-tabs">
+                  <button class="seg-btn active" data-target="ADNP" type="button">ADNP</button>
+                  <button class="seg-btn" data-target="ARID1B" type="button">ARID1B</button>
+                  <button class="seg-btn" data-target="CHD8" type="button">CHD8</button>
+                </div>
+              </div>
+              <div id="live-response-chart" class="chart-box"></div>
+            </div>
+
+            <div id="live-result-files" class="artifact-groups"></div>
+          </div>
+
+          <!-- Interactive Open Literature Search -->
+          <div class="wb-card">
+            <div class="wb-card-head">
+              <h3>Open Literature Web Search (OpenAlex / PubMed)</h3>
+              <span class="wb-tag info" id="live-search-status">Auto-archived to downloads/web-search</span>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <input class="wb-input" id="live-search-query" type="text" maxlength="300" value="Lalli neuronal differentiation CRISPRi" style="flex:1;min-width:240px" aria-label="Paper topic or author">
+              <button class="wb-btn primary" id="live-search-button" type="button">🔍 Search Open Literature</button>
+            </div>
+            <div id="live-search-results" class="search-cards"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 02: 16-RECORD KNOWLEDGE ATLAS & CLASSROOM SPOT-CHECK -->
+        <section class="wb-view" id="view-atlas" data-view="atlas">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">02 / PERTURBATION KNOWLEDGE ATLAS</div>
+              <h2>16 Single-Cell Perturbation Records & Live Spot-Check</h2>
+              <p class="wb-lead">Aggregates all 13 archived verified records (10 studies) plus live Lalli recomputed records. Filter by cell line, admission tier, or gene; click any card for full provenance & Model Input/Target preview.</p>
+            </div>
+            <button class="wb-btn primary" id="atlas-random-btn" type="button">🎲 Random Spot-Check</button>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="filter-bar">
+              <input class="wb-input" id="atlas-search" type="search" placeholder="Search gene, study ID, cell line, or GEO accession (e.g., SPI1, K562, GSM...)" style="flex:1;min-width:240px">
+              <div class="seg-group" id="atlas-tier-filter">
+                <button class="seg-btn active" data-tier="all" type="button">All (16)</button>
+                <button class="seg-btn" data-tier="admitted" type="button">Live Admitted (3)</button>
+                <button class="seg-btn" data-tier="verified" type="button">Archived Verified (12)</button>
+                <button class="seg-btn" data-tier="linked_only" type="button">Gated / Returned (1)</button>
+              </div>
+            </div>
+            <div class="filter-bar" id="atlas-cell-chips" style="margin-bottom:0"></div>
+          </div>
+
+          <div class="atlas-grid" id="atlas-grid">
+            <div class="wb-card">Loading Perturbation Knowledge Atlas…</div>
+          </div>
+        </section>
+
+        <!-- VIEW 03: EXPERIMENTS & ABLATION LAB -->
+        <section class="wb-view" id="view-experiments" data-view="experiments">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">03 / EXPERIMENTS & ABLATION LAB</div>
+              <h2>Control Sensitivity, Gate Ablation & Blind Retest Lab</h2>
+              <p class="wb-lead">All charts are dynamically rendered from real CSV outputs in the repository—zero external dependencies, interactive hover values, and side-by-side ablation comparisons.</p>
+            </div>
+          </div>
+
+          <!-- Benchmark 1 Evaluation Metrics Matrix -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>Benchmark 1 Evaluation Metrics Matrix</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">Quantifying system performance vs. baselines across four dimensions: Coverage, Gate Safety, Blind Citation Precision, and Biological Reproduction.</p>
+              </div>
+              <span class="wb-tag ok">4 Dimensions · 10 Measured Metrics</span>
+            </div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>Dimension</th><th>Core Metric</th><th>Baseline / Requirement</th><th>Our System (Dual-Skill v1.1)</th><th>Key Takeaway</th></tr></thead>
+                <tbody>
+                  <tr><td><b>1. Coverage & Output</b></td><td>Screened / Extracted / Comparable Records</td><td>≥30 screened / ≥10 studies</td><td><b>33 papers / 11 studies / 16 records</b></td><td><span class="wb-tag ok">Exceeded · 91+ Evidence Locators</span></td></tr>
+                  <tr><td><b>2. Admission Safety</b></td><td>False Admissions (↓)</td><td>4 / 4 (100% false admit)</td><td><b>0 / 4 (0% false admit)</b></td><td><span class="wb-tag ok">Zero Risk · 7/7 Overall 100%</span></td></tr>
+                  <tr><td><b>3. Blind Provenance</b></td><td>Strict Evidence Citation Accuracy (↑)</td><td>26 / 30 (86.7%)</td><td><b>30 / 30 (100.0%)</b></td><td><span class="wb-tag ok">+13.3% · Facts 35/35 · Gate 5/5</span></td></tr>
+                  <tr><td><b>4. Bio Reproduction</b></td><td>Jost Knockdown & 30× Control Sensitivity</td><td>—</td><td><b>-77.6% to -87.9% · 30/30 Same Sign</b></td><td><span class="wb-tag info">r = 0.796–0.937 · Zero Leakage</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Experiment 1: Side-by-Side Gate Ablation -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>Experiment 1: Skill 2 Admission Gate Ablation (w/o Skill 2 vs. w/ Skill 2)</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">Side-by-side comparison across 7 test cases (4 real archived + 3 injected faults) showing exact admission decisions, overall accuracy, and specific failure/blocking reasons.</p>
+              </div>
+            </div>
+            <div id="gate-ablation-board"></div>
+          </div>
+
+          <!-- Experiment 2: Control Sensitivity (30 re-runs) -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <div>
+                <h3>Experiment 2: Non-Targeting Control Subset Sensitivity (3 Genes × 10 NTC Guides = 30 Re-runs)</h3>
+                <p style="margin:3px 0 0;font-size:13px;color:var(--muted)">Holding the Jost 2020 perturbed cells fixed while swapping in 10 individual NTC guides. All 30 runs preserve negative target knockdown (100% sign agreement), while genome-wide correlation varies with control choice—proving exact control cell IDs must be persisted.</p>
+              </div>
+              <div class="seg-group" id="sens-metric-toggle">
+                <button class="seg-btn active" data-metric="r" type="button">Genome-wide Pearson r</button>
+                <button class="seg-btn" data-metric="delta" type="button">Target Δ log1p CP10K</button>
+              </div>
+            </div>
+            <div id="control-sensitivity-chart" class="chart-box"></div>
+          </div>
+
+          <!-- Experiment 3: Blind Retest + Jost Knockdown -->
+          <div class="wb-grid-2">
+            <div class="wb-card">
+              <div class="wb-card-head">
+                <h3>Experiment 3: 3-Arm Anonymous Blind Retest (K19 / K57 / K86)</h3>
+                <span class="wb-tag ok">26 → 30 Perfect</span>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-top:0">Identical 5 cases and SHA-256 frozen evidence packs evaluated in isolated contexts with blind scoring. Dual-Skill v1.1 raises strict citation accuracy to 30/30.</p>
+              <div id="blind-bar-chart" class="chart-box"></div>
+            </div>
+
+            <div class="wb-card">
+              <div class="wb-card-head">
+                <h3>Jost 2020 Same-Batch Target Knockdown Reproduction</h3>
+                <span class="wb-tag info">Shared 779 NTC</span>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-top:0">Measured by relative change in target mean CP10K, all three independent targets faithfully reproduce strong knockdown (-77.6% to -87.9%).</p>
+              <div id="jost-kd-chart" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-top:16px">
+            <div class="wb-card-head">
+              <h3>Per-Field Blind Retest Diagnostic (v1.1 Eliminates All 4 Citation Contaminations)</h3>
+              <button class="wb-btn sm" data-preview-file="reports/workflow_runs/agent-blind-retest-20261118/复测报告.md" data-preview-title="Dual-Skill v1.1 Blind Retest Report" type="button">Open Full Report ›</button>
+            </div>
+            <div id="blind-heatmap-box"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 04: DUAL-SKILL ARCHITECTURE & LEAKAGE GUARD -->
+        <section class="wb-view" id="view-architecture" data-view="architecture">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">04 / AGENT, SKILLS & SCHEMA</div>
+              <h2>Dual-Skill Responsibilities & Anti-Leakage Schema Firewall</h2>
+              <p class="wb-lead">Agent, Tools, Skills, and Data Representation carry 40% of the grading weight. Our architecture strictly separates "Fact Retrieval & Linking" from "Gate Verification & Leakage-Free Export".</p>
+            </div>
+          </div>
+
+          <div class="wb-grid-2" style="margin-bottom:16px">
+            <article class="wb-card">
+              <div class="wb-card-head">
+                <div>
+                  <span class="wb-tag live">SKILL 1 · v1.1</span>
+                  <h3 style="margin-top:6px"><code>retrieve-link</code> · Discovery, Extraction & Linking</h3>
+                </div>
+                <button class="wb-btn sm" data-preview-file="skills/retrieve-link/SKILL.md" data-preview-title="skills/retrieve-link/SKILL.md" type="button">Read Spec ›</button>
+              </div>
+              <p style="font-size:13.5px">Separates study-level context from perturbation-level specifics across PubMed, GEO, main text, and supplements; links perturbed and control cells to expression matrices via <code>scripts/read_record.py</code>.</p>
+              <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted)">
+                <li>Enforces field-level direct evidence binding, separating background notes from tool receipts.</li>
+                <li>Strips GEM suffixes only after proving barcode uniqueness; never guesses cross-sample controls.</li>
+                <li>Accepts Skill 2 return-loop requests to perform targeted evidence retrieval for missing fields.</li>
+              </ul>
+            </article>
+
+            <article class="wb-card">
+              <div class="wb-card-head">
+                <div>
+                  <span class="wb-tag info">SKILL 2 · v1.1</span>
+                  <h3 style="margin-top:6px"><code>validate-compare-export</code> · Verification, Comparison & Export</h3>
+                </div>
+                <button class="wb-btn sm" data-preview-file="skills/validate-compare-export/SKILL.md" data-preview-title="skills/validate-compare-export/SKILL.md" type="button">Read Spec ›</button>
+              </div>
+              <p style="font-size:13.5px">Receives candidate handoff packs under <code>workflow-contract.md</code> and decides "Admit / Display-Only / Return for Evidence" before any numerical computation runs.</p>
+              <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted)">
+                <li>Independently verifies barcode uniqueness, group mutual exclusivity, zero-depth checks, and scale provenance.</li>
+                <li>Blocks missing scale provenance (e.g., Replogle RPE1) and returns <code>scale_provenance</code> to Skill 1.</li>
+                <li>Runs CP10K + log1p recomputation, SHA-256 verification, and independent per-gene delta validation.</li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Leakage Firewall -->
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head">
+              <h3>Model Interface Anti-Leakage Whitelist Firewall (Input / Target Schema)</h3>
+              <button class="wb-btn sm" data-preview-file="data/response_schema.json" data-preview-title="data/response_schema.json" type="button">Inspect Schema JSON ›</button>
+            </div>
+            <div class="firewall-grid">
+              <div class="firewall-col allow">
+                <span class="wb-tag ok">✓ ALLOWED IN MODEL INPUT (Pre-Perturbation Only)</span>
+                <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Only experimental design context and unperturbed control baselines may enter model Input features:</p>
+                <div class="field-pill-list">
+                  <span class="field-pill">target_gene</span>
+                  <span class="field-pill">cell_line</span>
+                  <span class="field-pill">organism</span>
+                  <span class="field-pill">modality (CRISPRi)</span>
+                  <span class="field-pill">X_control_mean_log1p_cp10k</span>
+                  <span class="field-pill">split_group (shared-control split guard)</span>
+                </div>
+              </div>
+              <div class="firewall-mid">
+                <span>Whitelist</span>
+                <span style="font-size:18px;margin:4px 0">🛡</span>
+                <span>Strict Isolation</span>
+              </div>
+              <div class="firewall-col block">
+                <span class="wb-tag err">✕ BLOCKED FROM INPUT (Target / Evidence Side Only)</span>
+                <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">All post-perturbation observations and outcome-derived statistics are strictly barred from Input:</p>
+                <div class="field-pill-list">
+                  <span class="field-pill">Y_delta_mean_log1p_cp10k</span>
+                  <span class="field-pill">perturbed_mean</span>
+                  <span class="field-pill">knockdown_efficiency (%)</span>
+                  <span class="field-pill">author_reported_DEGs</span>
+                  <span class="field-pill">post_perturbation_viability</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-card">
+            <div class="wb-card-head">
+              <h3>Bidirectional Handoff Contract (<code>skills/workflow-contract.md</code>)</h3>
+              <button class="wb-btn sm" data-preview-file="skills/workflow-contract.md" data-preview-title="Bidirectional Handoff Contract" type="button">Open Full Spec ›</button>
+            </div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>Handoff Direction</th><th>Required Contract Fields</th><th>State Transition</th></tr></thead>
+                <tbody>
+                  <tr><td><code>Skill 1 → Skill 2</code></td><td>Run mode, study/record ID, field-level evidence locators, read-only data refs, linking outputs, unresolved fields</td><td><span class="wb-tag info">candidate → linked</span></td></tr>
+                  <tr><td><code>Skill 2 → Skill 1</code></td><td>Record ID, failed checks, missing fields, existing evidence, recommended source location to re-check</td><td><span class="wb-tag warn">returned / linked_only</span></td></tr>
+                  <tr><td><code>Skill 2 → Deliverables</code></td><td>Analysis scope & permission, groups & expression scale, executed commands, SHA-256 & array validation, limitations</td><td><span class="wb-tag ok">admitted → verified_output</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 05: BENCHMARK 1 SUBMISSION & DEFENSE KIT -->
+        <section class="wb-view" id="view-benchmark" data-view="benchmark">
+          <div class="wb-section-head">
+            <div>
+              <div class="wb-eyebrow">05 / BENCHMARK 1 SUBMISSION KIT</div>
+              <h2>Benchmark 1 Rubric Alignment, Deliverables & Defense Kit</h2>
+              <p class="wb-lead">Maps directly to the ECE449 project rubric with one-click previews of source code, Schema, verification receipts, and presentation slides.</p>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head"><h3>Course Grading Weight Breakdown</h3><span class="wb-tag ok">All Core Criteria Met</span></div>
+            <div class="rubric-bar">
+              <div><b>40%</b>Agent, Tools, Skills & Data Representation</div>
+              <div><b>35%</b>Project Report & Experimental Comparisons</div>
+              <div><b>25%</b>Live End-to-End Demo & Spot-Check Q&A</div>
+            </div>
+          </div>
+
+          <div class="wb-card" style="margin-bottom:16px">
+            <div class="wb-card-head"><h3>Benchmark 1 Deliverables Checklist</h3></div>
+            <div class="wb-table-wrap">
+              <table class="wb-table">
+                <thead><tr><th>Project Requirement</th><th>Status</th><th>Evidence & One-Click Preview</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Screen ≥30 papers, extract ≥10 eligible studies</td>
+                    <td><span class="wb-tag ok">Exceeded</span></td>
+                    <td>33 screened candidates, 11 extracted studies, 16 comparable records (<button class="wb-btn sm ghost" data-jump="atlas" type="button">Open 16-Record Atlas ›</button>)</td>
+                  </tr>
+                  <tr>
+                    <td>≥2 executable custom Tools & ≥2 active Skills</td>
+                    <td><span class="wb-tag ok">Live Verified</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/read_record.py" data-preview-title="Universal Matrix Reader & 7 Hard Assertions (read_record.py)" type="button">read_record.py (7-Check Reader)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/classroom_lalli.py" data-preview-title="Lalli Linking, Verification & Recomputation Pipeline (classroom_lalli.py)" type="button">classroom_lalli.py (Pipeline)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="scripts/classroom_validate.py" data-preview-title="SHA-256 & Anti-Leakage NPZ Validator (classroom_validate.py)" type="button">classroom_validate.py (Validator)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Structured records, Schema & evidence index</td>
+                    <td><span class="wb-tag ok">Traceable</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="data/response_schema.json" data-preview-title="Perturbation-Response Schema (response_schema.json)" type="button">response_schema.json</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/evidence_index.json" data-preview-title="91+ Field-Level Evidence Index (evidence_index.json)" type="button">evidence_index.json (91+)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>≥3 recomputed conditions & ≥1 ablation experiment</td>
+                    <td><span class="wb-tag ok">3 Full Labs</span></td>
+                    <td>Jost 30× control sensitivity + 7-case gate ablation (4→0) + 3-arm blind retest (26→30) (<button class="wb-btn sm ghost" data-jump="experiments" type="button">View Interactive Charts ›</button>)</td>
+                  </tr>
+                  <tr>
+                    <td>≥1 leakage-free Input / Target conversion example</td>
+                    <td><span class="wb-tag ok">Jost + Lalli</span></td>
+                    <td>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/workflow_runs/acceptance-20261118/lalli-validation.json" data-preview-title="Lalli Model Array Anti-Leakage Validation (lalli-validation.json)" type="button">Lalli Validation (lalli-validation.json)</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/model_examples.json" data-preview-title="Jost Input/Target Model Conversion Examples (model_examples.json)" type="button">Jost Examples (model_examples.json)</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Live end-to-end demo, PPT & presentation notes</td>
+                    <td><span class="wb-tag live">Ready</span></td>
+                    <td>
+                      <a class="wb-btn sm ghost" href="reports/crispri-project.pptx">Download PPT ↗</a>
+                      <button class="wb-btn sm ghost" data-preview-file="项目完成逻辑与讲稿.md" data-preview-title="Presentation Script" type="button">Presentation Notes ›</button>
+                      <button class="wb-btn sm ghost" data-preview-file="reports/workflow_runs/acceptance-20261118/验收记录.md" data-preview-title="Dual-Skill Acceptance Log" type="button">Acceptance Log ›</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="wb-card">
+            <div class="wb-card-head"><h3>Presentation Slide Showcase</h3></div>
+            <div class="slide-grid">
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-03.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-03.jpg" alt="Slide 03"></a>
+                <figcaption><span>Slide 03 · Architecture & Roles</span><a href="reports/presentation-slides/slide-03.jpg" target="_blank" rel="noopener">Full Image ↗</a></figcaption>
+              </figure>
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-07.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-07.jpg" alt="Slide 07"></a>
+                <figcaption><span>Slide 07 · Record Schema Structure</span><a href="reports/presentation-slides/slide-07.jpg" target="_blank" rel="noopener">Full Image ↗</a></figcaption>
+              </figure>
+              <figure class="slide-card">
+                <a href="reports/presentation-slides/slide-09.jpg" target="_blank" rel="noopener"><img src="reports/presentation-slides/slide-09.jpg" alt="Slide 09"></a>
+                <figcaption><span>Slide 09 · Jost Response Results</span><a href="reports/presentation-slides/slide-09.jpg" target="_blank" rel="noopener">Full Image ↗</a></figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Primary Inspector Modal -->
+  <dialog class="wb-dialog" id="live-dialog" aria-labelledby="live-dialog-title">
+    <header>
+      <div>
+        <span class="wb-tag live" id="live-dialog-kind">Details</span>
+        <h3 id="live-dialog-title"></h3>
+      </div>
+      <form method="dialog"><button type="submit" class="wb-btn sm" aria-label="Close details">Close ×</button></form>
+    </header>
+    <div class="wb-dialog-body" id="live-dialog-content"></div>
+  </dialog>
+
+  <!-- Receipt / File Preview Modal -->
+  <dialog class="wb-dialog" id="receipt-dialog" aria-labelledby="receipt-dialog-title">
+    <header>
+      <div>
+        <span class="wb-tag info">Verification Receipt / Source Preview</span>
+        <h3 id="receipt-dialog-title"></h3>
+      </div>
+      <form method="dialog"><button type="submit" class="wb-btn sm" aria-label="Close receipt">Close ×</button></form>
+    </header>
+    <div class="wb-dialog-body" id="receipt-dialog-content"></div>
+  </dialog>
+</body>
+</html>
+

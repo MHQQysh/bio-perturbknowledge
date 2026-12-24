@@ -1,4 +1,9 @@
 """Independently verify response tables and export aligned model arrays."""
+import os
+import sys
+if sys.prefix != sys.base_prefix:
+    _base_sp = os.path.normcase(os.path.join(sys.base_prefix, "Lib", "site-packages"))
+    sys.path[:] = [p for p in sys.path if not os.path.normcase(os.path.abspath(p)).startswith(_base_sp)]
 import argparse
 import hashlib
 import json
