@@ -2,6 +2,18 @@
 
 面向单细胞 CRISPRi 扰动知识库构建的端到端双 Skill 科研 Agent 与可视化运行台。
 
+## 🎬 Live System Demos（打开 README 即自动播放）
+
+### 1. 端到端实时运行演示：Topic Query → 全屏 Mind-Map + 右侧指令流 → 13/13 全绿导出
+![Live End-to-End Dual-Skill Mind-Map Demo](media/demo_mindmap_live.gif)
+
+> 📺 原生 2K 超清原版视频（`2560×1440`, `01:05`）：[`media/ECE449_MindMap_LiveRun_EN.mp4`](media/ECE449_MindMap_LiveRun_EN.mp4)
+
+### 2. 扰动因素两层溯源与最终产物 8 项实机点击验证（`<30s`）
+![8-Item Perturbation Provenance & Outputs Click Audit](media/demo_outputs_audit.gif)
+
+> 📺 原生 2K 超清原版视频（`2560×1440`, `00:28`）：[`media/ECE449_Outputs_Provenance_Tour_EN.mp4`](media/ECE449_Outputs_Provenance_Tour_EN.mp4)
+
 ## 核心亮点（Benchmark 1 重构版）
 
 - **实时双 Skill 运行台 (`01 · Live Studio`)**：动态 SVG 拓扑图（含 Skill 2 ↩ Skill 1 缺证退回回路）、实时 SSE 工具调用与回执流、本机单细胞 CP10K + `log1p` 响应重算，以及基于 33,756 维真实 CSV 自动绘制的 Top 上/下调差异表达基因图谱。
